@@ -1,21 +1,45 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: HomeView,
+      redirect: '/login',
     },
     {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/auth/loginView.vue'),
+      meta: { public: true },
+    },
+    {
+      path: '/admin',
+      redirect: '/admin/inicio',
+      meta: { requiresAuth: true, role: 'ADMIN' },
+      children: [
+        {
+          path: 'inicio',
+          name: 'admin-inicio',
+          component: () => import('@/views/admin/inicioView.vue'),
+        },
+      ],
+    },
+    {
+      path: '/medicos',
+      redirect: '/medicos/inicio',
+      meta: { requiresAuth: true, role: 'MEDICO' },
+      children: [
+        {
+          path: 'inicio',
+          name: 'medico-inicio',
+          component: () => import('@/views/medicos/inicioView.vue'),
+        },
+      ],
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/login',
     },
   ],
 })
