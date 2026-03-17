@@ -2,8 +2,24 @@
 import { ref } from 'vue'
 import portadaImg from '../../assets/img/portada.jpg'
 import logoImg from '../../assets/img/logowisar.png'
+import { useRouter } from 'vue-router'
+import { loginStore } from '@/stores/login.store'
+
+const router = useRouter()
+const apiLoginStore = loginStore()
+const form = ref({
+  login: '',
+  passwd: '',
+})
 
 const showPassword = ref(false)
+
+const submit = async () => {
+  const ok = await apiLoginStore.login(form.value)
+  if (ok) {
+    router.push('/admin')
+  }
+}
 </script>
 
 <template>
@@ -21,13 +37,14 @@ const showPassword = ref(false)
         </div>
 
         <br />
-        <form class="flex flex-col gap-6" @submit.prevent>
+        <form class="flex flex-col gap-6" @submit.prevent="submit">
           <div>
             <label for="usuario" class="text-sm font-bold tracking-wide text-slate-800"
               >Usuario</label
             >
             <input
               id="usuario"
+              v-model.trim="form.login"
               type="text"
               placeholder="Tu usuario"
               autocomplete="username"
@@ -42,6 +59,7 @@ const showPassword = ref(false)
             <div class="relative mt-2.5">
               <input
                 id="clave"
+                v-model.trim="form.passwd"
                 :type="showPassword ? 'text' : 'password'"
                 placeholder="••••••••"
                 autocomplete="current-password"
