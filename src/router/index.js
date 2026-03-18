@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import AppLayoutAdmin from '@/components/admin/AppLayoutAdmin.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,6 +17,7 @@ const router = createRouter({
     {
       path: '/admin',
       redirect: '/admin/inicio',
+      component: AppLayoutAdmin,
       meta: { requiresAuth: true, role: 'ADMIN' },
       children: [
         {
