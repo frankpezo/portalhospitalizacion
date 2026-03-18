@@ -1,12 +1,30 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { loginStore } from '@/stores/login.store'
+
 defineEmits(['toggle'])
 const userMenuOpen = ref(false)
+const authStore = loginStore()
 
-//Simulación
-const user = ref({
-  name: 'Wisar salud',
-  photo: 'https://ui-avatars.com/api/?name=Wisar+Salud&background=0f172a&color=fff',
+onMounted(() => {
+  authStore.hydrateUser()
+})
+
+const userName = computed(() => {
+  return (
+    authStore.user?.nombreCompleto ||
+    authStore.user?.nombre ||
+    authStore.user?.name ||
+    authStore.user?.login ||
+    'Usuario'
+  )
+})
+
+const userPhoto = computed(() => {
+  return (
+    authStore.user?.photo ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(userName.value)}&background=0f172a&color=fff`
+  )
 })
 </script>
 
@@ -38,8 +56,8 @@ const user = ref({
         @click="userMenuOpen = !userMenuOpen"
         class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-100 transition"
       >
-        <img :src="user.photo" class="w-9 h-9 rounded border border-slate-200" alt="" />
-        <span class="hidden md:block text-sm text-slate-600">{{ user.name }}</span>
+        <img :src="userPhoto" class="w-9 h-9 rounded border border-slate-200" alt="" />
+        <span class="hidden md:block text-sm text-slate-600">{{ userName }}</span>
       </button>
 
       <div

@@ -28,5 +28,14 @@ export const loginStore = defineStore('logins', {
         this.loading = false
       }
     },
+    hydrateUser() {
+      const sessionUser = sessionStorage.getItem('user')
+      this.user = sessionUser ? JSON.parse(sessionUser) : null
+    },
+
+    logout() {
+      this.user = null
+      sessionStorage.removeItem('user')
+    },
   },
 })
