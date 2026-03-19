@@ -22,37 +22,27 @@ const menuOpen = reactive({
   documentos: false,
 })
 
-const routeToOptionMap = {
-  '/admin/inicio': 'inicio',
-  //Ingreso - admisión
-  '/admin/activarhospitalizacion': 'activarhospitalizacion',
-  '/admin/preinternamiento': 'preinternamiento',
-  '/admin/internar': 'internar',
-  '/admin/editarinternamiento': 'internar',
-  //Gestión clínica - estancia
-  '/admin/diagnosticofinal': 'diagnosticofinal',
-  //Facturación - cuentas
-  'admin/notascargoabono': 'notascargoabono',
-}
-
 const optionToMenuMap = {
-  //Ingreso - admisión
-  activarhospitalizacion: 'ingreso',
-  preinternamiento: 'ingreso',
+  // Ingreso - admisión
+  inicio: 'inicio',
+  activar_hospitalizacion: 'ingreso',
+  pre_internamiento: 'ingreso',
   internar: 'ingreso',
-  editarinternamiento: 'ingreso',
-  //Gestión clínica - estancia
-  diagnosticofinal: 'gestion',
-  //Facturación - cuentas
-  notascargoabono: 'notascargoabono',
-  'gestion-evolucion-clinica': 'gestion',
-  'gestion-control-estancia': 'gestion',
-  'facturacion-cuenta-paciente': 'facturacion',
-  'facturacion-resumen-cargos': 'facturacion',
-  'alta-programar': 'alta',
-  'alta-medica': 'alta',
-  'documentos-impresiones': 'documentos',
-  'documentos-herramientas': 'documentos',
+  editar_internamiento: 'ingreso',
+  // Gestión clínica - estancia
+  diagnostico_final: 'gestion',
+  // Facturación - cuentas
+  notas_cargo_abono: 'facturacion',
+  cuentas_excesos: 'facturacion',
+  orden_pago_cuentas: 'facturacion',
+  orden_pago_interno: 'facturacion',
+  // Altas del paciente
+  programar_altas: 'alta',
+  altas: 'alta',
+  reimprimir_altas: 'alta',
+  // Documentos y utilidades
+  reimprimir_internamiento: 'documentos',
+  anular_notas: 'documentos',
 }
 
 const toggleMenu = (key) => {
@@ -70,9 +60,9 @@ const selectOption = (optionKey) => {
 watch(
   () => route.path,
   (path) => {
-    const optionFromRoute = routeToOptionMap[path]
-    if (optionFromRoute) {
-      selectedOption.value = optionFromRoute
+    const routeName = path.replace('/admin/', '')
+    if (optionToMenuMap[routeName]) {
+      selectedOption.value = routeName
     }
   },
   { immediate: true },
@@ -235,11 +225,11 @@ watch(
             Activar hospitalización
           </RouterLink>
           <RouterLink
-            to="/admin/preinternamiento"
-            @click="selectOption('preinternamiento')"
+            to="/admin/pre_internamiento"
+            @click="selectOption('pre_internamiento')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'preinternamiento'
+              selectedOption === 'pre_internamiento'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -259,11 +249,11 @@ watch(
             Internar
           </RouterLink>
           <RouterLink
-            to="/admin/editarinternamiento"
-            @click="selectOption('editarinternamiento')"
+            to="/admin/editar_internamiento"
+            @click="selectOption('editar_internamiento')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'editarinternamiento'
+              selectedOption === 'editar_internamiento'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -319,11 +309,11 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
-            to="/admin/diagnosticofinal"
-            @click="selectOption('diagnosticofinal')"
+            to="/admin/diagnostico_final"
+            @click="selectOption('diagnostico_final')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'diagnosticofinal'
+              selectedOption === 'diagnostico_final'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -379,11 +369,11 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
-            to="/admin/notascargoabono"
-            @click="selectOption('notascargoabono')"
+            to="/admin/notas_cargo_abono"
+            @click="selectOption('notas_cargo_abono')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'notascargoabono'
+              selectedOption === 'notas_cargo_abono'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -391,11 +381,11 @@ watch(
             Notas de cargo/abono
           </RouterLink>
           <RouterLink
-            to="/admin/cuentasexcesos"
-            @click="selectOption('cuentasexcesos')"
+            to="/admin/cuentas_excesos"
+            @click="selectOption('cuentas_excesos')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'cuentasexcesos'
+              selectedOption === 'cuentas_excesos'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -403,11 +393,11 @@ watch(
             Cuentas de excesos
           </RouterLink>
           <RouterLink
-            to="/admin/ordenpagocuentas"
-            @click="selectOption('ordenpagocuentas')"
+            to="/admin/orden_pago_cuentas"
+            @click="selectOption('orden_pago_cuentas')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'ordenpagocuentas'
+              selectedOption === 'orden_pago_cuentas'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -415,11 +405,11 @@ watch(
             Órdenes de pago
           </RouterLink>
           <RouterLink
-            to="/admin/ordenpagointerno"
-            @click="selectOption('ordenpagointerno')"
+            to="/admin/orden_pago_interno"
+            @click="selectOption('orden_pago_interno')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'ordenpagointerno'
+              selectedOption === 'orden_pago_interno'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -470,11 +460,11 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
-            to="/admin/programaraltas"
-            @click="selectOption('programaraltas')"
+            to="/admin/programar_altas"
+            @click="selectOption('programar_altas')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'programaraltas'
+              selectedOption === 'programar_altas'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
@@ -495,11 +485,11 @@ watch(
             Altas
           </RouterLink>
           <RouterLink
-            to="/admin/reimprimiraltas"
-            @click="selectOption('reimprimiraltas')"
+            to="/admin/reimprimir_altas"
+            @click="selectOption('reimprimir_altas')"
             :class="[
               'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'reimprimiraltas'
+              selectedOption === 'reimprimir_altas'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"

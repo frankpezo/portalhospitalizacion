@@ -32,8 +32,8 @@ const router = createRouter({
           component: () => import('@/views/admin/activarHospitalizacionView.vue'),
         },
         {
-          path: 'preinternamiento',
-          name: 'preinternamiento',
+          path: 'pre_internamiento',
+          name: 'pre_internamiento',
           component: () => import('@/views/admin/preInternamientoView.vue'),
         },
         {
@@ -42,41 +42,41 @@ const router = createRouter({
           component: () => import('@/views/admin/internarView.vue'),
         },
         {
-          path: 'editarinternamiento',
-          name: 'editarinternamiento',
+          path: 'editar_internamiento',
+          name: 'editar_internamiento',
           component: () => import('@/views/admin/editarInternamientoView.vue'),
         },
         //Gestión clínica - estancia
         {
-          path: 'diagnosticofinal',
-          name: 'diagnosticofinal',
+          path: 'diagnostico_final',
+          name: 'diagnostico_final',
           component: () => import('@/views/admin/diagnosticoFinalView.vue'),
         },
         //Facturación - cuentas
         {
-          path: 'notascargoabono',
-          name: 'notascargoabono',
+          path: 'notas_cargo_abono',
+          name: 'notas_cargo_abono',
           component: () => import('@/views/admin/notaCargoAbonoView.vue'),
         },
         {
-          path: 'cuentasexcesos',
-          name: 'cuentasexcesos',
+          path: 'cuentas_excesos',
+          name: 'cuentas_excesos',
           component: () => import('@/views/admin/ctaExcesosView.vue'),
         },
         {
-          path: 'ordenpagocuentas',
-          name: 'ordenpagocuentas',
+          path: 'orden_pago_cuentas',
+          name: 'orden_pago_cuentas',
           component: () => import('@/views/admin/ordenPagoCtatView.vue'),
         },
         {
-          path: 'ordenpagointerno',
-          name: 'ordenpagointerno',
+          path: 'orden_pago_interno',
+          name: 'orden_pago_interno',
           component: () => import('@/views/admin/ordenPagoIntView.vue'),
         },
         //Altas del paciente
         {
-          path: 'programaraltas',
-          name: 'programaraltas',
+          path: 'programar_altas',
+          name: 'programar_altas',
           component: () => import('@/views/admin/programarAltasView.vue'),
         },
         {
@@ -85,8 +85,8 @@ const router = createRouter({
           component: () => import('@/views/admin/altasView.vue'),
         },
         {
-          path: 'reimprimiraltas',
-          name: 'reimprimiraltas',
+          path: 'reimprimir_altas',
+          name: 'reimprimir_altas',
           component: () => import('@/views/admin/reimprimirAltasView.vue'),
         },
 
