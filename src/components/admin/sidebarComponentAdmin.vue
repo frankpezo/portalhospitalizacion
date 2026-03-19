@@ -1,10 +1,19 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 defineProps({ open: Boolean, collapsed: Boolean })
 const emit = defineEmits(['close', 'toggleCollapsed'])
+const route = useRoute()
 
-const selectedOption = ref('inicio')
+const STORAGE_KEY = 'adminSidebarSelectedOption'
+
+const getStoredOption = () => {
+  if (typeof window === 'undefined') return 'inicio'
+  return localStorage.getItem(STORAGE_KEY) || 'inicio'
+}
+
+const selectedOption = ref(getStoredOption())
 const menuOpen = reactive({
   ingreso: true,
   gestion: false,
@@ -12,6 +21,39 @@ const menuOpen = reactive({
   alta: false,
   documentos: false,
 })
+
+const routeToOptionMap = {
+  '/admin/inicio': 'inicio',
+  //Ingreso - admisión
+  '/admin/activarhospitalizacion': 'activarhospitalizacion',
+  '/admin/preinternamiento': 'preinternamiento',
+  '/admin/internar': 'internar',
+  '/admin/editarinternamiento': 'internar',
+  //Gestión clínica - estancia
+  '/admin/diagnosticofinal': 'diagnosticofinal',
+  //Facturación - cuentas
+  'admin/notascargoabono': 'notascargoabono',
+}
+
+const optionToMenuMap = {
+  //Ingreso - admisión
+  activarhospitalizacion: 'ingreso',
+  preinternamiento: 'ingreso',
+  internar: 'ingreso',
+  editarinternamiento: 'ingreso',
+  //Gestión clínica - estancia
+  diagnosticofinal: 'gestion',
+  //Facturación - cuentas
+  notascargoabono: 'notascargoabono',
+  'gestion-evolucion-clinica': 'gestion',
+  'gestion-control-estancia': 'gestion',
+  'facturacion-cuenta-paciente': 'facturacion',
+  'facturacion-resumen-cargos': 'facturacion',
+  'alta-programar': 'alta',
+  'alta-medica': 'alta',
+  'documentos-impresiones': 'documentos',
+  'documentos-herramientas': 'documentos',
+}
 
 const toggleMenu = (key) => {
   const nextValue = !menuOpen[key]
@@ -24,6 +66,34 @@ const selectOption = (optionKey) => {
   selectedOption.value = optionKey
   emit('close')
 }
+
+watch(
+  () => route.path,
+  (path) => {
+    const optionFromRoute = routeToOptionMap[path]
+    if (optionFromRoute) {
+      selectedOption.value = optionFromRoute
+    }
+  },
+  { immediate: true },
+)
+
+watch(
+  selectedOption,
+  (option) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEY, option)
+    }
+
+    const parentMenu = optionToMenuMap[option]
+    if (!parentMenu) return
+
+    Object.keys(menuOpen).forEach((menuKey) => {
+      menuOpen[menuKey] = menuKey === parentMenu
+    })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -152,30 +222,54 @@ const selectOption = (optionKey) => {
           v-show="menuOpen.ingreso && !collapsed"
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
-          <button
-            type="button"
-            @click="selectOption('ingreso-nueva-admision')"
+          <RouterLink
+            to="/admin/activar_hospitalizacion"
+            @click="selectOption('activar_hospitalizacion')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'ingreso-nueva-admision'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'activar_hospitalizacion'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Nueva admisión
-          </button>
-          <button
-            type="button"
-            @click="selectOption('ingreso-pre-admision')"
+            Activar hospitalización
+          </RouterLink>
+          <RouterLink
+            to="/admin/preinternamiento"
+            @click="selectOption('preinternamiento')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'ingreso-pre-admision'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'preinternamiento'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Pre-admisión
-          </button>
+            Pre internamiento
+          </RouterLink>
+          <RouterLink
+            to="/admin/internar"
+            @click="selectOption('internar')"
+            :class="[
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'internar'
+                ? 'bg-[#3F8F94] text-white font-semibold'
+                : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
+            ]"
+          >
+            Internar
+          </RouterLink>
+          <RouterLink
+            to="/admin/editarinternamiento"
+            @click="selectOption('editarinternamiento')"
+            :class="[
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'editarinternamiento'
+                ? 'bg-[#3F8F94] text-white font-semibold'
+                : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
+            ]"
+          >
+            Editar internamiento
+          </RouterLink>
         </div>
       </div>
 
@@ -224,30 +318,18 @@ const selectOption = (optionKey) => {
           v-show="menuOpen.gestion && !collapsed"
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
-          <button
-            type="button"
-            @click="selectOption('gestion-evolucion-clinica')"
+          <RouterLink
+            to="/admin/diagnosticofinal"
+            @click="selectOption('diagnosticofinal')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'gestion-evolucion-clinica'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'diagnosticofinal'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Evolución clínica
-          </button>
-          <button
-            type="button"
-            @click="selectOption('gestion-control-estancia')"
-            :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'gestion-control-estancia'
-                ? 'bg-[#3F8F94] text-white font-semibold'
-                : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
-            ]"
-          >
-            Control de estancia
-          </button>
+            Diagnóstico final
+          </RouterLink>
         </div>
       </div>
 
@@ -296,30 +378,54 @@ const selectOption = (optionKey) => {
           v-show="menuOpen.facturacion && !collapsed"
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
-          <button
-            type="button"
-            @click="selectOption('facturacion-cuenta-paciente')"
+          <RouterLink
+            to="/admin/notascargoabono"
+            @click="selectOption('notascargoabono')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'facturacion-cuenta-paciente'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'notascargoabono'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Cuenta paciente
-          </button>
-          <button
-            type="button"
-            @click="selectOption('facturacion-resumen-cargos')"
+            Notas de cargo/abono
+          </RouterLink>
+          <RouterLink
+            to="/admin/cuentasexcesos"
+            @click="selectOption('cuentasexcesos')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'facturacion-resumen-cargos'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'cuentasexcesos'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Resumen de cargos
-          </button>
+            Cuentas de excesos
+          </RouterLink>
+          <RouterLink
+            to="/admin/ordenpagocuentas"
+            @click="selectOption('ordenpagocuentas')"
+            :class="[
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'ordenpagocuentas'
+                ? 'bg-[#3F8F94] text-white font-semibold'
+                : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
+            ]"
+          >
+            Órdenes de pago
+          </RouterLink>
+          <RouterLink
+            to="/admin/ordenpagointerno"
+            @click="selectOption('ordenpagointerno')"
+            :class="[
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'ordenpagointerno'
+                ? 'bg-[#3F8F94] text-white font-semibold'
+                : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
+            ]"
+          >
+            Órdenes de pago interno
+          </RouterLink>
         </div>
       </div>
 
@@ -363,30 +469,43 @@ const selectOption = (optionKey) => {
           v-show="menuOpen.alta && !collapsed"
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
-          <button
-            type="button"
-            @click="selectOption('alta-programar')"
+          <RouterLink
+            to="/admin/programaraltas"
+            @click="selectOption('programaraltas')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'alta-programar'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'programaraltas'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
             Programar alta
-          </button>
-          <button
-            type="button"
-            @click="selectOption('alta-medica')"
+          </RouterLink>
+
+          <RouterLink
+            to="/admin/altas"
+            @click="selectOption('altas')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'alta-medica'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'altas'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Alta médica
-          </button>
+            Altas
+          </RouterLink>
+          <RouterLink
+            to="/admin/reimprimiraltas"
+            @click="selectOption('reimprimiraltas')"
+            :class="[
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'reimprimiraltas'
+                ? 'bg-[#3F8F94] text-white font-semibold'
+                : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
+            ]"
+          >
+            Reimprimir altas
+          </RouterLink>
         </div>
       </div>
 
@@ -435,30 +554,30 @@ const selectOption = (optionKey) => {
           v-show="menuOpen.documentos && !collapsed"
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
-          <button
-            type="button"
-            @click="selectOption('documentos-impresiones')"
+          <RouterLink
+            to="/admin/reimprimir_internamiento"
+            @click="selectOption('reimprimir_internamiento')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'documentos-impresiones'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'reimprimir_internamiento'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Impresiones
-          </button>
-          <button
-            type="button"
-            @click="selectOption('documentos-herramientas')"
+            Reimprimir internamiento
+          </RouterLink>
+          <RouterLink
+            to="/admin/anular_notas"
+            @click="selectOption('anular_notas')"
             :class="[
-              'w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
-              selectedOption === 'documentos-herramientas'
+              'block w-full text-left px-3 py-2 rounded-md transition text-[15px] leading-6',
+              selectedOption === 'anular_notas'
                 ? 'bg-[#3F8F94] text-white font-semibold'
                 : 'text-[#0E4A4E] hover:bg-white/20 hover:text-[#0A3F42]',
             ]"
           >
-            Herramientas
-          </button>
+            Anular notas
+          </RouterLink>
         </div>
       </div>
     </nav>
