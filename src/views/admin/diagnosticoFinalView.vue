@@ -1,3 +1,3 @@
 <template>
-  <h1>Activar Hospitalización</h1>
+  <h1>Diagnóstico Final</h1>
 </template>
