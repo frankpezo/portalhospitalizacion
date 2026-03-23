@@ -1,10 +1,12 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { loginStore } from '@/stores/login.store'
 
 defineProps({ open: Boolean, collapsed: Boolean })
 const emit = defineEmits(['close', 'toggleCollapsed'])
 const route = useRoute()
+const authStore = loginStore()
 
 const STORAGE_KEY = 'adminSidebarSelectedOption'
 
@@ -56,6 +58,45 @@ const selectOption = (optionKey) => {
   selectedOption.value = optionKey
   emit('close')
 }
+
+const canActivarHospitalizacion = computed(() => authStore.hasAccess(391))
+const canPreInternamiento = computed(() => authStore.hasAccess(992))
+const canInternar = computed(() => authStore.hasAccess(299))
+const canEditarInternamiento = computed(() => authStore.hasAccess(300))
+const hasIngresoOptions = computed(
+  () =>
+    canActivarHospitalizacion.value ||
+    canPreInternamiento.value ||
+    canInternar.value ||
+    canEditarInternamiento.value,
+)
+
+const canDiagnosticoFinal = computed(() => authStore.hasAccess(389))
+
+const canNotasCargoAbono = computed(() => authStore.hasAccess(400))
+const canCuentasExcesos = computed(() => authStore.hasAccess(395))
+const canOrdenPagoCuentas = computed(() => authStore.hasAccess(404))
+const canOrdenPagoInterno = computed(() => authStore.hasAccess(392))
+const hasFacturacionOptions = computed(
+  () =>
+    canNotasCargoAbono.value ||
+    canCuentasExcesos.value ||
+    canOrdenPagoCuentas.value ||
+    canOrdenPagoInterno.value,
+)
+
+const canProgramarAltas = computed(() => authStore.hasAccess(307))
+const canAltas = computed(() => authStore.hasAccess(301))
+const canReimprimirAltas = computed(() => authStore.hasAccess(635))
+const hasAltaOptions = computed(
+  () => canProgramarAltas.value || canAltas.value || canReimprimirAltas.value,
+)
+
+const canReimprimirInternamiento = computed(() => authStore.hasAccess(396))
+const canAnularNotas = computed(() => authStore.hasAccess(536))
+const hasDocumentosOptions = computed(
+  () => canReimprimirInternamiento.value || canAnularNotas.value,
+)
 
 watch(
   () => route.path,
@@ -168,7 +209,7 @@ watch(
       </RouterLink>
 
       <!-- INGRESO / ADMISION -->
-      <div>
+      <div v-if="hasIngresoOptions">
         <button
           type="button"
           @click="toggleMenu('ingreso')"
@@ -213,6 +254,7 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
+            v-if="canActivarHospitalizacion"
             to="/admin/activar_hospitalizacion"
             @click="selectOption('activar_hospitalizacion')"
             :class="[
@@ -225,6 +267,7 @@ watch(
             Activar hospitalización
           </RouterLink>
           <RouterLink
+            v-if="canPreInternamiento"
             to="/admin/pre_internamiento"
             @click="selectOption('pre_internamiento')"
             :class="[
@@ -237,6 +280,7 @@ watch(
             Pre internamiento
           </RouterLink>
           <RouterLink
+            v-if="canInternar"
             to="/admin/internar"
             @click="selectOption('internar')"
             :class="[
@@ -249,6 +293,7 @@ watch(
             Internar
           </RouterLink>
           <RouterLink
+            v-if="canEditarInternamiento"
             to="/admin/editar_internamiento"
             @click="selectOption('editar_internamiento')"
             :class="[
@@ -264,7 +309,7 @@ watch(
       </div>
 
       <!-- GESTION CLINICA / ESTANCIA -->
-      <div>
+      <div v-if="canDiagnosticoFinal">
         <button
           type="button"
           @click="toggleMenu('gestion')"
@@ -309,6 +354,7 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
+            v-if="canDiagnosticoFinal"
             to="/admin/diagnostico_final"
             @click="selectOption('diagnostico_final')"
             :class="[
@@ -324,7 +370,7 @@ watch(
       </div>
 
       <!-- FACTURACION / CUENTAS -->
-      <div>
+      <div v-if="hasFacturacionOptions">
         <button
           type="button"
           @click="toggleMenu('facturacion')"
@@ -369,6 +415,7 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
+            v-if="canNotasCargoAbono"
             to="/admin/notas_cargo_abono"
             @click="selectOption('notas_cargo_abono')"
             :class="[
@@ -381,6 +428,7 @@ watch(
             Notas de cargo/abono
           </RouterLink>
           <RouterLink
+            v-if="canCuentasExcesos"
             to="/admin/cuentas_excesos"
             @click="selectOption('cuentas_excesos')"
             :class="[
@@ -393,6 +441,7 @@ watch(
             Cuentas de excesos
           </RouterLink>
           <RouterLink
+            v-if="canOrdenPagoCuentas"
             to="/admin/orden_pago_cuentas"
             @click="selectOption('orden_pago_cuentas')"
             :class="[
@@ -405,6 +454,7 @@ watch(
             Órdenes de pago
           </RouterLink>
           <RouterLink
+            v-if="canOrdenPagoInterno"
             to="/admin/orden_pago_interno"
             @click="selectOption('orden_pago_interno')"
             :class="[
@@ -420,7 +470,7 @@ watch(
       </div>
 
       <!-- ALTA PACIENTE -->
-      <div>
+      <div v-if="hasAltaOptions">
         <button
           type="button"
           @click="toggleMenu('alta')"
@@ -460,6 +510,7 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
+            v-if="canProgramarAltas"
             to="/admin/programar_altas"
             @click="selectOption('programar_altas')"
             :class="[
@@ -473,6 +524,7 @@ watch(
           </RouterLink>
 
           <RouterLink
+            v-if="canAltas"
             to="/admin/altas"
             @click="selectOption('altas')"
             :class="[
@@ -485,6 +537,7 @@ watch(
             Altas
           </RouterLink>
           <RouterLink
+            v-if="canReimprimirAltas"
             to="/admin/reimprimir_altas"
             @click="selectOption('reimprimir_altas')"
             :class="[
@@ -500,7 +553,7 @@ watch(
       </div>
 
       <!-- DOCUMENTOS / UTILIDADES -->
-      <div>
+      <div v-if="hasDocumentosOptions">
         <button
           type="button"
           @click="toggleMenu('documentos')"
@@ -545,6 +598,7 @@ watch(
           class="mt-2 ml-12 rounded-lg bg-white/10 px-2 py-2 space-y-1.5"
         >
           <RouterLink
+            v-if="canReimprimirInternamiento"
             to="/admin/reimprimir_internamiento"
             @click="selectOption('reimprimir_internamiento')"
             :class="[
@@ -557,6 +611,7 @@ watch(
             Reimprimir internamiento
           </RouterLink>
           <RouterLink
+            v-if="canAnularNotas"
             to="/admin/anular_notas"
             @click="selectOption('anular_notas')"
             :class="[
