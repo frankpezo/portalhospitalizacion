@@ -5,6 +5,18 @@ import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 const activeSearchTab = ref('dni')
 const store = buscarPacienteStore()
 
+// Control de pasos en cascada
+const step = ref(1) // 1: solo búsqueda, 2: resultados, 3: selección
+const pacienteSeleccionado = ref(null)
+
+function limpiarBusqueda() {
+  step.value = 1
+  pacienteSeleccionado.value = null
+  store.pacientes = []
+  currentPage.value = 1
+  searchTerm.value = ''
+}
+
 //Formulario para cada modo
 const formDni = ref({ modo: 'DNI', dni: '' })
 const formPaciente = ref({ modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' })
@@ -15,20 +27,34 @@ const currentPage = ref(1)
 const pageSize = 10
 const searchTerm = ref('')
 
-const buscarDni = () => {
+const buscarDni = async () => {
   currentPage.value = 1
   searchTerm.value = ''
-  store.buscarpaciente(formDni.value)
+  await store.buscarpaciente(formDni.value)
+  if (store.pacientes.length > 0 && step.value < 2) step.value = 2
 }
-const buscarPaciente = () => {
+const buscarPaciente = async () => {
   currentPage.value = 1
   searchTerm.value = ''
-  store.buscarpaciente(formPaciente.value)
+  await store.buscarpaciente(formPaciente.value)
+  if (store.pacientes.length > 0 && step.value < 2) step.value = 2
 }
-const buscarCuenta = () => {
+const buscarCuenta = async () => {
   currentPage.value = 1
   searchTerm.value = ''
-  store.buscarpaciente(formCuenta.value)
+  await store.buscarpaciente(formCuenta.value)
+  if (store.pacientes.length > 0 && step.value < 2) step.value = 2
+}
+
+const seleccionarPaciente = (pac) => {
+  pacienteSeleccionado.value = pac
+  if (step.value < 3) step.value = 3
+}
+
+const volverABusqueda = () => {
+  step.value = 1
+  pacienteSeleccionado.value = null
+  store.pacientes = []
 }
 
 const filteredPacientes = computed(() => {
@@ -90,6 +116,7 @@ const visiblePages = computed(() => {
 
         <div class="my-12 h-px bg-slate-200"></div>
 
+        <!-- Paso 1: Formulario de búsqueda SIEMPRE visible -->
         <div class="rounded-xl border border-slate-200">
           <div class="border-b border-slate-200 p-4 sm:p-5">
             <div
@@ -97,7 +124,12 @@ const visiblePages = computed(() => {
             >
               <button
                 type="button"
-                @click="activeSearchTab = 'dni'"
+                @click="
+                  () => {
+                    activeSearchTab = 'dni'
+                    limpiarBusqueda()
+                  }
+                "
                 class="h-12 min-w-45 rounded-lg px-6 text-sm font-semibold transition sm:min-w-0"
                 :class="
                   activeSearchTab === 'dni'
@@ -109,7 +141,12 @@ const visiblePages = computed(() => {
               </button>
               <button
                 type="button"
-                @click="activeSearchTab = 'paciente'"
+                @click="
+                  () => {
+                    activeSearchTab = 'paciente'
+                    limpiarBusqueda()
+                  }
+                "
                 class="h-12 min-w-45 rounded-lg px-6 text-sm font-semibold transition sm:min-w-0"
                 :class="
                   activeSearchTab === 'paciente'
@@ -121,7 +158,12 @@ const visiblePages = computed(() => {
               </button>
               <button
                 type="button"
-                @click="activeSearchTab = 'cuenta'"
+                @click="
+                  () => {
+                    activeSearchTab = 'cuenta'
+                    limpiarBusqueda()
+                  }
+                "
                 class="h-12 min-w-45 rounded-lg px-6 text-sm font-semibold transition sm:min-w-0"
                 :class="
                   activeSearchTab === 'cuenta'
@@ -233,7 +275,8 @@ const visiblePages = computed(() => {
 
         <div class="my-12 h-px bg-slate-200"></div>
 
-        <div class="rounded-xl border border-slate-200">
+        <!-- Paso 2: Resultados, aparece debajo tras buscar -->
+        <div v-if="step >= 2" class="rounded-xl border border-slate-200 mt-8">
           <div
             class="flex flex-col gap-2 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
           >
@@ -285,6 +328,7 @@ const visiblePages = computed(() => {
                         <!-- idPersonal oculto, pero disponible para lógica -->
                         <button
                           class="rounded bg-[#3F8F94] px-3 py-1 text-xs text-white hover:bg-[#357c80]"
+                          @click="seleccionarPaciente(pac)"
                         >
                           Seleccionar
                         </button>
@@ -330,14 +374,25 @@ const visiblePages = computed(() => {
           </div>
         </div>
 
-        <div class="mt-6 rounded-xl border border-slate-200">
-          <div class="border-b border-slate-200 px-4 py-4 sm:px-5">
-            <h3 class="text-base font-semibold text-slate-900">
-              Cuentas de internamiento del paciente
-            </h3>
-            <p class="text-sm text-slate-500">
-              Aquí se mostrarán las cuentas activas para selección.
-            </p>
+        <!-- Paso 3: Selección, aparece debajo tras seleccionar -->
+        <div v-if="step === 3" class="mt-6 rounded-xl border border-slate-200">
+          <div
+            class="border-b border-slate-200 px-4 py-4 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <h3 class="text-base font-semibold text-slate-900">Paso 3: Selección de paciente</h3>
+              <p class="text-sm text-slate-500">
+                Paciente seleccionado:
+                <span class="font-semibold">{{ pacienteSeleccionado?.nombreCompleto }}</span>
+                <span v-if="pacienteSeleccionado?.dni"> (DNI: {{ pacienteSeleccionado.dni }})</span>
+              </p>
+            </div>
+            <button
+              @click="volverABusqueda"
+              class="mt-2 sm:mt-0 rounded bg-slate-200 px-3 py-1 text-xs text-slate-700 hover:bg-slate-300"
+            >
+              Volver a buscar
+            </button>
           </div>
 
           <div class="overflow-x-auto">
