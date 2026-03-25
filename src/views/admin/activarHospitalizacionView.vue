@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 
 const activeSearchTab = ref('dni')
@@ -10,9 +10,62 @@ const formDni = ref({ modo: 'DNI', dni: '' })
 const formPaciente = ref({ modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' })
 const formCuenta = ref({ modo: 'CUENTA', nroCuenta: '' })
 
-const buscarDni = () => store.buscarpaciente(formDni.value)
-const buscarPaciente = () => store.buscarpaciente(formPaciente.value)
-const buscarCuenta = () => store.buscarpaciente(formCuenta.value)
+// Paginación y búsqueda solo para la tabla de resultados
+const currentPage = ref(1)
+const pageSize = 10
+const searchTerm = ref('')
+
+const buscarDni = () => {
+  currentPage.value = 1
+  searchTerm.value = ''
+  store.buscarpaciente(formDni.value)
+}
+const buscarPaciente = () => {
+  currentPage.value = 1
+  searchTerm.value = ''
+  store.buscarpaciente(formPaciente.value)
+}
+const buscarCuenta = () => {
+  currentPage.value = 1
+  searchTerm.value = ''
+  store.buscarpaciente(formCuenta.value)
+}
+
+const filteredPacientes = computed(() => {
+  if (!searchTerm.value) return store.pacientes
+  const term = searchTerm.value.toLowerCase()
+  return store.pacientes.filter(
+    (pac) =>
+      (pac.dni && pac.dni.toLowerCase().includes(term)) ||
+      (pac.nombreCompleto && pac.nombreCompleto.toLowerCase().includes(term)) ||
+      (pac.nroCuenta && pac.nroCuenta.toLowerCase().includes(term)),
+  )
+})
+
+const paginatedPacientes = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredPacientes.value.slice(start, start + pageSize)
+})
+
+const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
+const goToPage = (n) => {
+  if (n >= 1 && n <= totalPages.value) currentPage.value = n
+}
+
+// Paginación responsiva: máximo 7 botones, con elipsis
+const visiblePages = computed(() => {
+  const total = totalPages.value
+  const curr = currentPage.value
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const pages = []
+  if (curr > 4) pages.push(1, '...')
+  const start = Math.max(2, curr - 2)
+  const end = Math.min(total - 1, curr + 2)
+  for (let i = start; i <= end; i++) pages.push(i)
+  if (end < total - 1) pages.push('...')
+  pages.push(total)
+  return pages
+})
 </script>
 
 <template>
@@ -191,7 +244,7 @@ const buscarCuenta = () => store.buscarpaciente(formCuenta.value)
             <span
               class="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"
             >
-              {{ store.pacientes.length }} resultados
+              {{ filteredPacientes.length }} resultados
             </span>
           </div>
 
@@ -205,6 +258,14 @@ const buscarCuenta = () => store.buscarpaciente(formCuenta.value)
               </p>
             </template>
             <template v-else>
+              <div class="mb-3 flex justify-end">
+                <input
+                  v-model="searchTerm"
+                  type="text"
+                  placeholder="Buscar paciente, DNI o cuenta..."
+                  class="w-full max-w-xs rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#3F8F94]"
+                />
+              </div>
               <div class="overflow-x-auto">
                 <table class="min-w-205 w-full text-sm">
                   <thead class="bg-slate-50 text-left text-slate-600">
@@ -216,7 +277,7 @@ const buscarCuenta = () => store.buscarpaciente(formCuenta.value)
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="(pac, idx) in store.pacientes" :key="pac.dni + '-' + idx">
+                    <tr v-for="(pac, idx) in paginatedPacientes" :key="pac.dni + '-' + idx">
                       <td class="px-4 py-2">{{ pac.dni }}</td>
                       <td class="px-4 py-2">{{ pac.nombreCompleto }}</td>
                       <td class="px-4 py-2">{{ pac.nroCuenta }}</td>
@@ -231,6 +292,39 @@ const buscarCuenta = () => store.buscarpaciente(formCuenta.value)
                     </tr>
                   </tbody>
                 </table>
+              </div>
+              <div v-if="totalPages > 1" class="mt-4 flex flex-wrap justify-center gap-2">
+                <button
+                  @click="goToPage(currentPage - 1)"
+                  :disabled="currentPage === 1"
+                  class="rounded px-2 py-1 text-xs border border-slate-300 bg-white hover:bg-slate-100"
+                >
+                  Anterior
+                </button>
+                <span
+                  v-for="n in visiblePages"
+                  :key="n + '-page'"
+                  @click="n !== '...' && goToPage(n)"
+                  :class="[
+                    n === '...'
+                      ? 'px-2 py-1 text-xs text-slate-400 select-none cursor-default'
+                      : 'cursor-pointer rounded px-2 py-1 text-xs',
+                    n === currentPage
+                      ? 'bg-[#3F8F94] text-white'
+                      : n !== '...'
+                        ? 'bg-white border border-slate-300 hover:bg-slate-100'
+                        : '',
+                  ]"
+                >
+                  {{ n }}
+                </span>
+                <button
+                  @click="goToPage(currentPage + 1)"
+                  :disabled="currentPage === totalPages"
+                  class="rounded px-2 py-1 text-xs border border-slate-300 bg-white hover:bg-slate-100"
+                >
+                  Siguiente
+                </button>
               </div>
             </template>
           </div>
