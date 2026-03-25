@@ -100,10 +100,10 @@ const visiblePages = computed(() => {
       <div class="rounded-2xl border border-slate-200/70 bg-white p-6 shadow-sm sm:p-10 lg:p-12">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div class="min-w-0">
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl mb-7">
               Activar hospitalización
             </h1>
-            <p class="mt-5 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p class="mt-10 text-sm leading-relaxed text-slate-600 sm:text-base">
               Busca al paciente por número de cuenta, nombres/apellidos o DNI.
             </p>
           </div>
@@ -117,7 +117,13 @@ const visiblePages = computed(() => {
         <div class="my-12 h-px bg-slate-200"></div>
 
         <!-- Paso 1: Formulario de búsqueda SIEMPRE visible -->
-        <div class="rounded-xl border border-slate-200">
+        <div class="rounded-xl border border-slate-200 mb-10 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <span
+              class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold rounded px-3 py-1"
+              >Paso 1: Búsqueda de paciente</span
+            >
+          </div>
           <div class="border-b border-slate-200 p-4 sm:p-5">
             <div
               class="flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0"
@@ -188,7 +194,7 @@ const visiblePages = computed(() => {
                     v-model="formDni.dni"
                     type="text"
                     maxlength="8"
-                    placeholder="Ej: 73366268"
+                    placeholder="Ej: 21222222"
                     class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                   />
                 </div>
@@ -276,7 +282,18 @@ const visiblePages = computed(() => {
         <div class="my-12 h-px bg-slate-200"></div>
 
         <!-- Paso 2: Resultados, aparece debajo tras buscar -->
-        <div v-if="step >= 2" class="rounded-xl border border-slate-200 mt-8">
+        <div v-if="step >= 2" class="rounded-xl border border-slate-200 mt-12 mb-10 shadow-sm">
+          <div class="flex justify-between items-center mb-2 px-4 pt-4">
+            <span
+              class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold rounded px-3 py-1"
+              >Paso 2: Resultados de búsqueda</span
+            >
+            <span v-if="filteredPacientes.length > 0" class="text-xs text-slate-500 ml-2"
+              >{{ filteredPacientes.length }} resultado<span v-if="filteredPacientes.length > 1"
+                >s</span
+              ></span
+            >
+          </div>
           <div
             class="flex flex-col gap-2 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
           >
@@ -291,7 +308,7 @@ const visiblePages = computed(() => {
             </span>
           </div>
 
-          <div class="px-4 py-12 text-center sm:px-5">
+          <div class="px-4 py-10 text-center sm:px-5">
             <template v-if="store.loading">
               <span class="text-sm text-slate-500">Buscando pacientes...</span>
             </template>
@@ -301,12 +318,12 @@ const visiblePages = computed(() => {
               </p>
             </template>
             <template v-else>
-              <div class="mb-3 flex justify-end">
+              <div class="mb-6 flex justify-end">
                 <input
                   v-model="searchTerm"
                   type="text"
                   placeholder="Buscar paciente, DNI o cuenta..."
-                  class="w-full max-w-xs rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#3F8F94]"
+                  class="w-full max-w-xs rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#3F8F94] shadow-sm"
                 />
               </div>
               <div class="overflow-x-auto">
@@ -375,14 +392,19 @@ const visiblePages = computed(() => {
         </div>
 
         <!-- Paso 3: Selección, aparece debajo tras seleccionar -->
-        <div v-if="step === 3" class="mt-6 rounded-xl border border-slate-200">
+        <div v-if="step === 3" class="mt-12 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-2 px-4 pt-4">
+            <span
+              class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold rounded px-3 py-1"
+              >Paso 3: Selección de paciente</span
+            >
+          </div>
           <div
             class="border-b border-slate-200 px-4 py-4 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
-              <h3 class="text-base font-semibold text-slate-900">Paso 3: Selección de paciente</h3>
+              <h3 class="text-base font-semibold text-slate-900">Paciente seleccionado</h3>
               <p class="text-sm text-slate-500">
-                Paciente seleccionado:
                 <span class="font-semibold">{{ pacienteSeleccionado?.nombreCompleto }}</span>
                 <span v-if="pacienteSeleccionado?.dni"> (DNI: {{ pacienteSeleccionado.dni }})</span>
               </p>
