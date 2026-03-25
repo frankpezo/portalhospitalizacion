@@ -98,13 +98,13 @@ const visiblePages = computed(() => {
   <section
     class="w-full min-h-screen bg-gradient-to-br from-[#eaf6f7] to-[#f8fafc] py-8 px-2 sm:px-6"
   >
-    <div class="mx-auto w-full max-w-7xl px-2 sm:px-4 md:px-8">
+    <div class="w-full px-0">
       <div
-        class="rounded-3xl border border-slate-200/80 bg-white shadow-xl p-0 overflow-hidden w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto transition-all duration-300"
+        class="rounded-3xl border border-slate-100 bg-white shadow-2xl p-0 overflow-hidden w-full transition-all duration-300"
       >
         <!-- Header principal -->
         <div
-          class="bg-[#3F8F94] px-6 py-8 flex flex-col gap-2 sm:gap-4 sm:flex-row sm:items-center sm:justify-between"
+          class="bg-gradient-to-r from-[#3F8F94] to-[#5bb6b9] px-8 py-10 flex flex-col gap-2 sm:gap-4 sm:flex-row sm:items-center sm:justify-between shadow-lg"
         >
           <div>
             <h1 class="text-3xl font-bold text-white tracking-tight mb-2">
@@ -114,9 +114,24 @@ const visiblePages = computed(() => {
               Busca al paciente por número de cuenta, nombres/apellidos o DNI.
             </p>
           </div>
+        </div>
+
+        <!-- Paso 1: badge encima de los tabs -->
+        <div class="flex flex-row items-center gap-4 px-8 pt-6 pb-0">
           <span
-            class="inline-flex items-center rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-[#3F8F94] shadow-sm mt-4 sm:mt-0"
+            class="inline-flex items-center gap-2 rounded-full bg-[#3F8F94] text-white px-5 py-2 text-sm font-semibold shadow-md border border-[#3F8F94]/20"
           >
+            <!-- Icono de búsqueda moderno -->
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-white"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <circle cx="11" cy="11" r="6" stroke-width="2" />
+              <line x1="17" y1="17" x2="21" y2="21" stroke-width="2" stroke-linecap="round" />
+            </svg>
             Paso 1: Búsqueda de paciente
           </span>
         </div>
@@ -124,7 +139,9 @@ const visiblePages = computed(() => {
         <!-- Paso 1: Formulario de búsqueda -->
         <div class="px-4 py-8 sm:px-8 sm:py-10 bg-white flex flex-col gap-6">
           <!-- Tabs modernos -->
-          <div class="flex flex-row justify-center gap-2 mb-6 w-full">
+          <div
+            class="flex flex-row gap-0 mb-8 w-full bg-white rounded-t-xl border-b border-slate-200 shadow-sm overflow-x-auto"
+          >
             <button
               type="button"
               @click="
@@ -133,11 +150,11 @@ const visiblePages = computed(() => {
                   limpiarBusqueda()
                 }
               "
-              class="flex-1 min-w-[120px] h-12 rounded-full px-4 text-base font-semibold transition border-2"
+              class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
               :class="
                 activeSearchTab === 'dni'
-                  ? 'bg-[#3F8F94] border-[#3F8F94] text-white shadow-lg'
-                  : 'bg-white border-slate-200 text-[#3F8F94] hover:bg-slate-50'
+                  ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
+                  : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
               "
             >
               Buscar por DNI
@@ -150,11 +167,11 @@ const visiblePages = computed(() => {
                   limpiarBusqueda()
                 }
               "
-              class="flex-1 min-w-[120px] h-12 rounded-full px-4 text-base font-semibold transition border-2"
+              class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
               :class="
                 activeSearchTab === 'paciente'
-                  ? 'bg-[#3F8F94] border-[#3F8F94] text-white shadow-lg'
-                  : 'bg-white border-slate-200 text-[#3F8F94] hover:bg-slate-50'
+                  ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
+                  : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
               "
             >
               Buscar por paciente
@@ -167,11 +184,11 @@ const visiblePages = computed(() => {
                   limpiarBusqueda()
                 }
               "
-              class="flex-1 min-w-[120px] h-12 rounded-full px-4 text-base font-semibold transition border-2"
+              class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
               :class="
                 activeSearchTab === 'cuenta'
-                  ? 'bg-[#3F8F94] border-[#3F8F94] text-white shadow-lg'
-                  : 'bg-white border-slate-200 text-[#3F8F94] hover:bg-slate-50'
+                  ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
+                  : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
               "
             >
               Buscar por cuenta
@@ -286,9 +303,22 @@ const visiblePages = computed(() => {
             class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-8 mb-2"
           >
             <span
-              class="inline-block bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
-              >Paso 2: Resultados de búsqueda</span
+              class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
             >
+              <!-- Icono de lista moderna -->
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <rect x="4" y="6" width="16" height="2" rx="1" />
+                <rect x="4" y="11" width="16" height="2" rx="1" />
+                <rect x="4" y="16" width="10" height="2" rx="1" />
+              </svg>
+              Paso 2: Resultados de búsqueda
+            </span>
             <span v-if="filteredPacientes.length > 0" class="text-sm text-slate-500 ml-2"
               >{{ filteredPacientes.length }} resultado<span v-if="filteredPacientes.length > 1"
                 >s</span
@@ -322,14 +352,6 @@ const visiblePages = computed(() => {
               </p>
             </template>
             <template v-else>
-              <div class="mb-6 flex justify-end">
-                <input
-                  v-model="searchTerm"
-                  type="text"
-                  placeholder="Buscar paciente, DNI o cuenta..."
-                  class="w-full max-w-xs rounded border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#3F8F94] shadow-sm"
-                />
-              </div>
               <div class="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
                 <table class="min-w-205 w-full text-sm">
                   <thead class="bg-slate-50 text-left text-slate-600">
@@ -404,9 +426,25 @@ const visiblePages = computed(() => {
             class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-8 mb-2"
           >
             <span
-              class="inline-block bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
-              >Paso 3: Selección de paciente</span
+              class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
             >
+              <!-- Icono de check moderno -->
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <polyline
+                  points="5 13 10 18 19 7"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Paso 3: Selección de paciente
+            </span>
           </div>
           <div
             class="border-b border-slate-200 px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
