@@ -1,17 +1,23 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 
-const activeSearchTab = ref('paciente') // Valor por defecto
+const activeSearchTab = ref('paciente')
 const store = buscarPacienteStore()
 
-//Formulario para cada modo
-const formPaciente = ref({ modo_: 'PACIENTE', apepat: '', apemat: '', nombres: '' })
-const formCuenta = ref({ modo_: 'CUENTA', numeroCuenta: '' })
+const formPaciente = ref({ modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' })
+const formCuenta = ref({ modo: 'CUENTA', numeroCuenta: '' })
+
+const searchText = ref('')
+const currentPage = ref(1)
+const pageSize = 10
 
 function limpiarBusqueda() {
   formPaciente.value = { modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' }
   formCuenta.value = { modo: 'CUENTA', numeroCuenta: '' }
+  store.pacientes = []
+  searchText.value = ''
+  currentPage.value = 1
 }
 
 async function buscarPorPaciente() {
@@ -20,7 +26,22 @@ async function buscarPorPaciente() {
   if (formPaciente.value.apemat) payload.apemat = formPaciente.value.apemat
   if (formPaciente.value.nombres) payload.nombres = formPaciente.value.nombres
   await store.buscarpaciente(payload)
+  currentPage.value = 1
 }
+
+const filteredPacientes = computed(() => {
+  if (!searchText.value) return store.pacientes
+  return store.pacientes.filter((p) =>
+    (p.nombreCompleto || '').toLowerCase().includes(searchText.value.toLowerCase()),
+  )
+})
+
+const paginatedPacientes = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredPacientes.value.slice(start, start + pageSize)
+})
+
+const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
 </script>
 
 <template>
@@ -210,6 +231,8 @@ async function buscarPorPaciente() {
                 type="text"
                 placeholder="Buscar paciente, DNI o cuenta..."
                 class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#3F8F94] shadow-sm"
+                v-model="searchText"
+                @input="currentPage = 1"
               />
             </div>
           </div>
@@ -219,18 +242,21 @@ async function buscarPorPaciente() {
               <table class="min-w-205 w-full text-sm">
                 <thead class="bg-slate-50 text-left text-slate-600">
                   <tr>
+                    <th class="px-4 py-3 font-semibold text-center">#</th>
                     <th class="px-6 py-3 font-semibold text-center">Paciente</th>
                     <th class="px-6 py-3 font-semibold text-center">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr
-                    v-for="paciente in store.pacientes"
+                    v-for="(paciente, idx) in paginatedPacientes"
                     :key="paciente.idPersonal"
                     class="hover:bg-slate-50 transition"
                   >
+                    <td class="px-4 py-3 text-center font-semibold">
+                      {{ (currentPage - 1) * pageSize + idx + 1 }}
+                    </td>
                     <td class="px-6 py-3">{{ paciente.nombreCompleto }}</td>
-
                     <td class="px-6 py-3">
                       <button
                         class="rounded-lg bg-[#3F8F94] px-4 py-2 text-xs text-white font-semibold shadow hover:bg-[#357c80] transition"
@@ -240,6 +266,23 @@ async function buscarPorPaciente() {
                     </td>
                   </tr>
                 </tbody>
+                <div class="flex justify-center items-center gap-2 mt-4">
+                  <button
+                    :disabled="currentPage === 1"
+                    @click="currentPage--"
+                    class="px-3 py-1 rounded bg-slate-200 hover:bg-slate-300"
+                  >
+                    Anterior
+                  </button>
+                  <span>Página {{ currentPage }} de {{ totalPages }}</span>
+                  <button
+                    :disabled="currentPage === totalPages || totalPages === 0"
+                    @click="currentPage++"
+                    class="px-3 py-1 rounded bg-slate-200 hover:bg-slate-300"
+                  >
+                    Siguiente
+                  </button>
+                </div>
               </table>
             </div>
           </div>
