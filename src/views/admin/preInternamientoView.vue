@@ -266,21 +266,51 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </td>
                   </tr>
                 </tbody>
-                <div class="flex justify-center items-center gap-2 mt-4">
+                <div class="flex justify-center items-center gap-2 mt-4 w-full">
                   <button
                     :disabled="currentPage === 1"
                     @click="currentPage--"
-                    class="px-3 py-1 rounded bg-slate-200 hover:bg-slate-300"
+                    class="flex items-center gap-1 px-4 py-2 rounded-lg font-semibold shadow transition bg-white border border-[#3F8F94] text-[#3F8F94] hover:bg-[#3F8F94] hover:text-white disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed"
                   >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 19l-7-7 7-7"
+                      />
+                    </svg>
                     Anterior
                   </button>
-                  <span>Página {{ currentPage }} de {{ totalPages }}</span>
+                  <span class="mx-2 text-sm font-medium text-slate-600 select-none"
+                    >Página {{ currentPage }} de {{ totalPages }}</span
+                  >
                   <button
                     :disabled="currentPage === totalPages || totalPages === 0"
                     @click="currentPage++"
-                    class="px-3 py-1 rounded bg-slate-200 hover:bg-slate-300"
+                    class="flex items-center gap-1 px-4 py-2 rounded-lg font-semibold shadow transition bg-white border border-[#3F8F94] text-[#3F8F94] hover:bg-[#3F8F94] hover:text-white disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed"
                   >
                     Siguiente
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
                   </button>
                 </div>
               </table>
