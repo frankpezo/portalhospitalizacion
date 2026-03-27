@@ -15,7 +15,7 @@ export const buscarPacienteStore = defineStore('buscarPaciente', {
 
       try {
         const { data } = await buscarpacienteService.buscarpaciente(form)
-        this.pacientes = data.data
+        this.pacientes = data.pacientes
       } catch (e) {
         errorAlert(e)
       } finally {
