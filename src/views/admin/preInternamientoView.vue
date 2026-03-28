@@ -27,6 +27,19 @@ async function buscarPorPaciente() {
   if (formPaciente.value.nombres) payload.nombres = formPaciente.value.nombres
   await store.buscarpaciente(payload)
   currentPage.value = 1
+  store.detalle = null
+}
+
+async function buscarPorCuenta() {
+  const payload = { modo: 'CUENTA', numeroCuenta: formCuenta.value.numeroCuenta }
+  await store.buscarpaciente(payload)
+
+  console.log('Detalle después de buscar por cuenta:', store.detalle)
+}
+
+function seleccionarPaciente(paciente) {
+  store.detalle = paciente
+  console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
 const filteredPacientes = computed(() => {
@@ -185,6 +198,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
 
                   <button
                     type="button"
+                    @click="buscarPorCuenta"
                     :disabled="store.loading"
                     class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#3F8F94] px-6 text-sm font-semibold text-white transition hover:bg-[#357c80] sm:ml-2 sm:w-auto"
                   >
@@ -239,6 +253,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     <td class="px-6 py-3">{{ paciente.nombreCompleto }}</td>
                     <td class="px-6 py-3">
                       <button
+                        @click="seleccionarPaciente(paciente)"
                         class="rounded-lg bg-[#3F8F94] px-4 py-2 text-xs text-white font-semibold shadow hover:bg-[#357c80] transition"
                       >
                         Seleccionar
@@ -326,7 +341,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
             <h2 class="text-2xl font-bold text-slate-900 mb-6">Detalles de la cuenta</h2>
             <br />
             <!-- Datos de cuenta -->
-            <div class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8">
+            <div v-if="store.detalle" class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8">
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8">
                 <!-- CtaCte -->
                 <div class="flex items-center gap-3">
@@ -344,7 +359,9 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">CtaCte:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">800-00003</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{
+                    store.detalle.numeroCuenta
+                  }}</span>
                 </div>
                 <!-- Fecha Inicio -->
                 <div class="flex items-center gap-3">
@@ -362,7 +379,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Fecha Inicio:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">29/04/2025</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.fechaIncio }}</span>
                 </div>
                 <!-- Paciente -->
                 <div class="flex items-center gap-3">
@@ -380,9 +397,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Paciente:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]"
-                    >VERGARA RIOS VALERIA MARIA TERESA</span
-                  >
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.paciente }}</span>
                 </div>
                 <!-- Titular -->
                 <div class="flex items-center gap-3">
@@ -401,9 +416,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Titular:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]"
-                    >VERGARA RIOS VALERIA MARIA TERESA</span
-                  >
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.titular }}</span>
                 </div>
                 <!-- Compañía -->
                 <div class="flex items-center gap-3">
@@ -421,7 +434,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Compañía:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">PUBLICO</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.compania }}</span>
                 </div>
                 <!-- Empresa -->
                 <div class="flex items-center gap-3">
@@ -439,7 +452,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Empresa:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">PUBLICO</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.empresa }}</span>
                 </div>
                 <!-- Plan -->
                 <div class="flex items-center gap-3">
@@ -457,7 +470,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Plan:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">PUBLICO GENERAL</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.plan }}</span>
                 </div>
                 <!-- Atención -->
                 <div class="flex items-center gap-3">
@@ -474,7 +487,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Atención:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">TODAS LAS ATENCIONES</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.atencion }}</span>
                 </div>
                 <!-- Código GGSS -->
                 <div class="flex items-center gap-3">
@@ -492,7 +505,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Código GGSS:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">-</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.codigoGgss }}</span>
                 </div>
                 <!-- Consumo actual -->
                 <div class="flex items-center gap-3">
@@ -511,7 +524,9 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Consumo actual:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">0.00</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{
+                    store.detalle.consumoActual
+                  }}</span>
                 </div>
               </div>
             </div>
