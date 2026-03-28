@@ -67,143 +67,12 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
         </div>
 
         <!-- Paso 1: badge encima de los tabs -->
-        <div class="flex flex-row items-center gap-4 px-8 pt-6 pb-0">
-          <span
-            class="inline-flex items-center gap-2 rounded-full bg-[#3F8F94] text-white px-5 py-2 text-sm font-semibold shadow-md border border-[#3F8F94]/20"
-          >
-            <!-- Icono de búsqueda moderno -->
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-5 w-5 text-white"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <circle cx="11" cy="11" r="6" stroke-width="2" />
-              <line x1="17" y1="17" x2="21" y2="21" stroke-width="2" stroke-linecap="round" />
-            </svg>
-            Paso 1: Búsqueda de paciente
-          </span>
-        </div>
-        <!-- Paso 1. Formulario de búsqueda -->
-        <div class="px-4 py-8 sm:px-8 sm:py-10 bg-white flex flex-col gap-6">
-          <!-- Tabs de búsqueda -->
-          <div
-            class="flex flex-row gap-0 mb-8 w-full bg-white rounded-t-xl border-b border-slate-200 shadow-sm overflow-x-auto"
-          >
-            <button
-              type="button"
-              @click="
-                () => {
-                  activeSearchTab = 'paciente'
-                  limpiarBusqueda()
-                }
-              "
-              class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
-              :class="
-                activeSearchTab === 'paciente'
-                  ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
-                  : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
-              "
-            >
-              Buscar por paciente
-            </button>
-            <button
-              type="button"
-              @click="
-                () => {
-                  activeSearchTab = 'cuenta'
-                  limpiarBusqueda()
-                }
-              "
-              class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
-              :class="
-                activeSearchTab === 'cuenta'
-                  ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
-                  : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
-              "
-            >
-              Buscar por cuenta
-            </button>
-          </div>
-          <div class="bg-slate-50/60 rounded-2xl p-6 sm:p-8 shadow-sm">
-            <article v-if="activeSearchTab === 'paciente'" class="space-y-5">
-              <h2 class="text-base font-semibold text-slate-900">Buscar por paciente</h2>
-              <p class="text-sm leading-relaxed text-slate-500">
-                Puedes usar apellido paterno, materno o nombres.
-              </p>
-
-              <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
-                <input
-                  type="text"
-                  placeholder="Apellido paterno"
-                  class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
-                  v-model="formPaciente.apepat"
-                />
-                <input
-                  type="text"
-                  v-model="formPaciente.apemat"
-                  placeholder="Apellido materno"
-                  class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
-                />
-                <input
-                  type="text"
-                  v-model="formPaciente.nombres"
-                  placeholder="Nombres"
-                  class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
-                />
-              </div>
-
-              <div class="pt-2">
-                <button
-                  type="button"
-                  :disabled="store.loading"
-                  @click="buscarPorPaciente"
-                  class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#3F8F94] px-6 text-sm font-semibold text-white transition hover:bg-[#357c80] md:w-auto"
-                >
-                  Buscar paciente
-                </button>
-              </div>
-            </article>
-            <article v-else class="space-y-5">
-              <h2 class="text-base font-semibold text-slate-900">Buscar por cuenta</h2>
-              <p class="text-sm leading-relaxed text-slate-500">
-                Ingresa el número de cuenta corriente.
-              </p>
-
-              <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
-                <div class="w-full sm:max-w-sm">
-                  <label class="mb-1.5 block text-sm font-medium text-slate-700">Cta Nro.</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: 000123456"
-                    class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none ring-0 transition placeholder:text-slate-400 focus:border-slate-400"
-                    v-model="formCuenta.numeroCuenta"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  :disabled="store.loading"
-                  class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#3F8F94] px-6 text-sm font-semibold text-white transition hover:bg-[#357c80] sm:ml-2 sm:w-auto"
-                >
-                  Buscar cuenta
-                </button>
-              </div>
-            </article>
-          </div>
-        </div>
-        <div class="my-10 h-px bg-slate-200"></div>
-
-        <!-- Búsqueda de paciente si se busca por nombres o apellidos listará una tabla, solo para modo PACIENTE tabla-->
-        <div class="rounded-2xl border border-slate-200 bg-white mt-8 mb-10 shadow-lg">
-          <div
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-8 mb-2"
-          >
+        <div id="paso1">
+          <div class="flex flex-row items-center gap-4 px-8 pt-6 pb-0">
             <span
-              class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
+              class="inline-flex items-center gap-2 rounded-full bg-[#3F8F94] text-white px-5 py-2 text-sm font-semibold shadow-md border border-[#3F8F94]/20"
             >
-              <!-- Icono de lista moderna -->
+              <!-- Icono de búsqueda moderno -->
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5 text-white"
@@ -211,19 +80,130 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                 viewBox="0 0 24 24"
                 stroke="currentColor"
               >
-                <rect x="4" y="6" width="16" height="2" rx="1" />
-                <rect x="4" y="11" width="16" height="2" rx="1" />
-                <rect x="4" y="16" width="10" height="2" rx="1" />
+                <circle cx="11" cy="11" r="6" stroke-width="2" />
+                <line x1="17" y1="17" x2="21" y2="21" stroke-width="2" stroke-linecap="round" />
               </svg>
-              Paso 2: Resultados de búsqueda
+              Paso 1: Búsqueda de paciente
             </span>
-            <span class="text-sm text-slate-500 ml-2">Resultado</span>
           </div>
+          <!-- Paso 1. Formulario de búsqueda -->
+          <div class="px-4 py-8 sm:px-8 sm:py-10 bg-white flex flex-col gap-6">
+            <!-- Tabs de búsqueda -->
+            <div
+              class="flex flex-row gap-0 mb-8 w-full bg-white rounded-t-xl border-b border-slate-200 shadow-sm overflow-x-auto"
+            >
+              <button
+                type="button"
+                @click="
+                  () => {
+                    activeSearchTab = 'paciente'
+                    limpiarBusqueda()
+                  }
+                "
+                class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
+                :class="
+                  activeSearchTab === 'paciente'
+                    ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
+                    : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
+                "
+              >
+                Buscar por paciente
+              </button>
+              <button
+                type="button"
+                @click="
+                  () => {
+                    activeSearchTab = 'cuenta'
+                    limpiarBusqueda()
+                  }
+                "
+                class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
+                :class="
+                  activeSearchTab === 'cuenta'
+                    ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
+                    : 'border-transparent text-slate-400 bg-slate-50 hover:text-[#3F8F94]'
+                "
+              >
+                Buscar por cuenta
+              </button>
+            </div>
+            <div class="bg-slate-50/60 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <article v-if="activeSearchTab === 'paciente'" class="space-y-5">
+                <h2 class="text-base font-semibold text-slate-900">Buscar por paciente</h2>
+                <p class="text-sm leading-relaxed text-slate-500">
+                  Puedes usar apellido paterno, materno o nombres.
+                </p>
+
+                <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
+                  <input
+                    type="text"
+                    placeholder="Apellido paterno"
+                    class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
+                    v-model="formPaciente.apepat"
+                  />
+                  <input
+                    type="text"
+                    v-model="formPaciente.apemat"
+                    placeholder="Apellido materno"
+                    class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
+                  />
+                  <input
+                    type="text"
+                    v-model="formPaciente.nombres"
+                    placeholder="Nombres"
+                    class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
+                  />
+                </div>
+
+                <div class="pt-2">
+                  <button
+                    type="button"
+                    :disabled="store.loading"
+                    @click="buscarPorPaciente"
+                    class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#3F8F94] px-6 text-sm font-semibold text-white transition hover:bg-[#357c80] md:w-auto"
+                  >
+                    Buscar paciente
+                  </button>
+                </div>
+              </article>
+              <article v-else class="space-y-5">
+                <h2 class="text-base font-semibold text-slate-900">Buscar por cuenta</h2>
+                <p class="text-sm leading-relaxed text-slate-500">
+                  Ingresa el número de cuenta corriente.
+                </p>
+
+                <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
+                  <div class="w-full sm:max-w-sm">
+                    <label class="mb-1.5 block text-sm font-medium text-slate-700">Cta Nro.</label>
+                    <input
+                      type="text"
+                      placeholder="Ej: 000123456"
+                      class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none ring-0 transition placeholder:text-slate-400 focus:border-slate-400"
+                      v-model="formCuenta.numeroCuenta"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    :disabled="store.loading"
+                    class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#3F8F94] px-6 text-sm font-semibold text-white transition hover:bg-[#357c80] sm:ml-2 sm:w-auto"
+                  >
+                    Buscar cuenta
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div class="my-10 h-px bg-slate-200"></div>
+
+        <!-- Búsqueda de paciente si se busca por nombres o apellidos listará una tabla, solo para modo PACIENTE tabla-->
+        <div class="rounded-2xl border border-slate-200 bg-white mt-8 mb-10 shadow-lg">
           <div
             class="border-b border-slate-200 px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
           >
             <div>
-              <h3 class="text-lg font-semibold text-slate-900">Resultados de búsqueda</h3>
+              <h3 class="text-lg font-semibold text-[#3F8F94]">Resultados de búsqueda</h3>
               <p class="text-sm text-slate-500">Selecciona un paciente para continuar.</p>
             </div>
             <div class="flex justify-end w-full sm:w-auto">
@@ -319,6 +299,326 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
         </div>
 
         <!-- Paso2. Se mostrará información de la cuenta detalle del paciente selccionaod en la tabla a anterior o de auqel que fue buscado por campos completos en MODO PACIENT y por el MODO CUENTE-->
+        <div id="paso2">
+          <div
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-8 mb-2"
+          >
+            <span
+              class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
+            >
+              <!-- Icono de lista moderna -->
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <rect x="4" y="6" width="16" height="2" rx="1" />
+                <rect x="4" y="11" width="16" height="2" rx="1" />
+                <rect x="4" y="16" width="10" height="2" rx="1" />
+              </svg>
+              Paso 2: Registro de pre-internamiento
+            </span>
+          </div>
+          <!-- Detalles de cuenta y formulario de Pre Internamiento (solo diseño, datos estáticos) -->
+          <div class="px-8 py-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">Detalles de la cuenta</h2>
+            <br />
+            <!-- Datos de cuenta -->
+            <div class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8">
+                <!-- CtaCte -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Credit Card Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <rect x="2" y="7" width="20" height="10" rx="2" />
+                      <path d="M2 10h20" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">CtaCte:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">800-00003</span>
+                </div>
+                <!-- Fecha Inicio -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Calendar Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Fecha Inicio:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">29/04/2025</span>
+                </div>
+                <!-- Paciente -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- User Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M4 20c0-4 8-4 8-4s8 0 8 4" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Paciente:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]"
+                    >VERGARA RIOS VALERIA MARIA TERESA</span
+                  >
+                </div>
+                <!-- Titular -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Identification Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <rect x="4" y="4" width="16" height="16" rx="2" />
+                      <circle cx="12" cy="10" r="3" />
+                      <path d="M6 18c0-2 4-3 6-3s6 1 6 3" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Titular:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]"
+                    >VERGARA RIOS VALERIA MARIA TERESA</span
+                  >
+                </div>
+                <!-- Compañía -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Building Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <rect x="3" y="7" width="18" height="13" rx="2" />
+                      <path d="M16 3v4M8 3v4M3 10h18" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Compañía:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">PUBLICO</span>
+                </div>
+                <!-- Empresa -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Office Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <path d="M9 9h6M9 15h6" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Empresa:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">PUBLICO</span>
+                </div>
+                <!-- Plan -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Badge Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M8 12l2 2 4-4" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Plan:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">PUBLICO GENERAL</span>
+                </div>
+                <!-- Atención -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Check Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Atención:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">TODAS LAS ATENCIONES</span>
+                </div>
+                <!-- Código GGSS -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Info Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M12 16v-4M12 8h.01" />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Código GGSS:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">-</span>
+                </div>
+                <!-- Consumo actual -->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Trending Down Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M17 18a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2h10z"
+                      />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Consumo actual:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <br /><br />
+            <div class="mt-10">
+              <div class="bg-white rounded-2xl shadow-lg p-10">
+                <h2 class="text-2xl font-bold text-[#3F8F94] mb-8">
+                  Formulario de Pre Internamiento
+                </h2>
+                <form class="space-y-10">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
+                      <input
+                        type="text"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        placeholder="Ej: Medicina Interna"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Médico</label>
+                      <input
+                        type="text"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        placeholder="Nombre del médico"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2"
+                        >Tipo Internamiento</label
+                      >
+                      <select
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                      >
+                        <option>Elija</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
+                      <select
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                      >
+                        <option>No</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Sede</label>
+                      <select
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                      >
+                        <option>Principal</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2"
+                        >Liquidador de CtaCte</label
+                      >
+                      <select
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                      >
+                        <option>Elegir</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="mt-10">
+                    <h3 class="font-bold text-slate-700 mb-4">Datos del Responsable</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                      <div>
+                        <label class="block text-slate-700 font-semibold mb-2">Nombre</label>
+                        <input
+                          type="text"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                          value="VERGARA RIOS VALERIA MARIA TERESA"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-slate-700 font-semibold mb-2">Dirección</label>
+                        <input
+                          type="text"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                          value=""
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-slate-700 font-semibold mb-2">Teléfono</label>
+                        <input
+                          type="text"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                          value=""
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex justify-end mt-12">
+                    <button
+                      type="button"
+                      class="rounded-xl bg-gradient-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                    >
+                      Seguir
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
