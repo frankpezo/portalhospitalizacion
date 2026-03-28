@@ -27,7 +27,9 @@ async function buscarPorPaciente() {
   if (formPaciente.value.nombres) payload.nombres = formPaciente.value.nombres
   await store.buscarpaciente(payload)
   currentPage.value = 1
-  store.detalle = null
+
+  //Para comprobar que aparezca el dtallde la cuenta
+  console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
 async function buscarPorCuenta() {
@@ -171,7 +173,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                 <div class="pt-2">
                   <button
                     type="button"
-                    :disabled="store.loading"
+                    :disabled="
+                      store.loading ||
+                      (!formPaciente.apepat && !formPaciente.apemat && !formPaciente.nombres)
+                    "
                     @click="buscarPorPaciente"
                     class="inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#3F8F94] px-6 text-sm font-semibold text-white transition hover:bg-[#357c80] md:w-auto"
                   >
@@ -230,7 +235,6 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
               />
             </div>
           </div>
-
           <div class="px-8 py-10 text-center">
             <div class="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
               <table class="min-w-205 w-full text-sm">
@@ -341,7 +345,17 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
             <h2 class="text-2xl font-bold text-slate-900 mb-6">Detalles de la cuenta</h2>
             <br />
             <!-- Datos de cuenta -->
-            <div v-if="store.detalle" class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8">
+            <div
+              v-if="
+                store.detalle &&
+                ((activeSearchTab === 'paciente' &&
+                  formPaciente.apepat &&
+                  formPaciente.apemat &&
+                  formPaciente.nombres) ||
+                  activeSearchTab === 'cuenta')
+              "
+              class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8"
+            >
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8">
                 <!-- CtaCte -->
                 <div class="flex items-center gap-3">
