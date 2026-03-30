@@ -1,6 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
+import { especialidadesStore } from '@/stores/especialidad.store'
 
 const activeSearchTab = ref('paciente')
 const paso = ref(1) // 1: búsqueda, 2: detalle y formulario
@@ -90,6 +91,33 @@ function formatearFecha(fecha) {
     month: '2-digit',
     year: 'numeric',
   })
+}
+
+//Listado de especialidades
+const especialidadStore = especialidadesStore()
+const especialidadInput = ref('')
+const especialidadDropdown = ref(false)
+
+const especialidadesFiltradas = computed(() =>
+  especialidadInput.value
+    ? especialidadStore.especialidades.filter((e) =>
+        e.nombre.toLowerCase().includes(especialidadInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+onMounted(() => {
+  if (especialidadStore.especialidades.length === 0) {
+    especialidadStore.getEspecialidad()
+  }
+})
+
+function seleccionarEspecialidad(esp) {
+  especialidadInput.value = esp.nombre
+  especialidadStore.especialidadSelected = esp
+  especialidadDropdown.value = false
+
+  console.log('Especialidad seleccionada:', esp)
 }
 </script>
 
@@ -631,11 +659,35 @@ function formatearFecha(fecha) {
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
-                      <input
-                        type="text"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                        placeholder="Ej: Medicina Interna"
-                      />
+                      <div class="relative">
+                        <input
+                          type="text"
+                          v-model="especialidadInput"
+                          @focus="especialidadDropdown = true"
+                          @input="especialidadDropdown = true"
+                          @blur="() => setTimeout(() => (especialidadDropdown = false), 150)"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                          placeholder="Ej: Medicina Interna"
+                          autocomplete="off"
+                        />
+                        <ul
+                          v-if="
+                            especialidadDropdown &&
+                            especialidadInput &&
+                            especialidadesFiltradas.length
+                          "
+                          class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                        >
+                          <li
+                            v-for="esp in especialidadesFiltradas"
+                            :key="esp.idEspecialidad"
+                            @mousedown.prevent="seleccionarEspecialidad(esp)"
+                            class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                          >
+                            {{ esp.nombre }}
+                          </li>
+                        </ul>
+                      </div>
                     </div>
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Médico</label>
