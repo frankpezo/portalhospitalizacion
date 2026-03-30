@@ -39,8 +39,17 @@ async function buscarPorCuenta() {
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
-function seleccionarPaciente(paciente) {
-  store.detalle = paciente
+async function seleccionarPaciente(paciente) {
+  // Prepara el payload con los datos completos del paciente seleccionado
+  const payload = {
+    modo: 'PACIENTE',
+    apepat: paciente.apepat,
+    apemat: paciente.apemat,
+    nombres: paciente.nombres,
+  }
+  // Llama al store para buscar el detalle de la cuenta
+  await store.buscarpaciente(payload)
+  // El store ya maneja el mensaje de error si no tiene cuenta
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
@@ -345,17 +354,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
             <h2 class="text-2xl font-bold text-slate-900 mb-6">Detalles de la cuenta</h2>
             <br />
             <!-- Datos de cuenta -->
-            <div
-              v-if="
-                store.detalle &&
-                ((activeSearchTab === 'paciente' &&
-                  formPaciente.apepat &&
-                  formPaciente.apemat &&
-                  formPaciente.nombres) ||
-                  activeSearchTab === 'cuenta')
-              "
-              class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8"
-            >
+            <div v-if="store.detalle" class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8">
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8">
                 <!-- CtaCte -->
                 <div class="flex items-center gap-3">
