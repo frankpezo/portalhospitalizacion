@@ -40,16 +40,18 @@ async function buscarPorCuenta() {
 }
 
 async function seleccionarPaciente(paciente) {
-  // Prepara el payload con los datos completos del paciente seleccionado
+  const pacientesPrevios = [...store.pacientes]
   const payload = {
     modo: 'PACIENTE',
     apepat: paciente.apepat,
     apemat: paciente.apemat,
     nombres: paciente.nombres,
   }
-  // Llama al store para buscar el detalle de la cuenta
   await store.buscarpaciente(payload)
-  // El store ya maneja el mensaje de error si no tiene cuenta
+  // Restaurar la lista si se limpió
+  if (store.pacientes.length === 0) {
+    store.pacientes = pacientesPrevios
+  }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
