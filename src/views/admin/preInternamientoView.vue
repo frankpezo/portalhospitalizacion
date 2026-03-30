@@ -68,6 +68,15 @@ const paginatedPacientes = computed(() => {
 })
 
 const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
+
+function formatearFecha(fecha) {
+  if (!fecha) return ''
+  return new Date(fecha).toLocaleDateString('es-PE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+}
 </script>
 
 <template>
@@ -394,7 +403,9 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     </svg>
                   </span>
                   <span class="font-semibold text-slate-700">Fecha Inicio:</span>
-                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.fechaIncio }}</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{
+                    formatearFecha(store.detalle.fechaInicio)
+                  }}</span>
                 </div>
                 <!-- Paciente -->
                 <div class="flex items-center gap-3">
@@ -543,6 +554,25 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     store.detalle.consumoActual
                   }}</span>
                 </div>
+                <!-- Limite-->
+                <div class="flex items-center gap-3">
+                  <span class="text-[#3F8F94]">
+                    <!-- Trending Down Icon -->
+                    <svg
+                      class="w-5 h-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        d="M17 18a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2h10z"
+                      />
+                    </svg>
+                  </span>
+                  <span class="font-semibold text-slate-700">Límite:</span>
+                  <span class="ml-1 font-bold text-[#3F8F94]">{{ store.detalle.limite }}</span>
+                </div>
               </div>
             </div>
 
@@ -615,7 +645,8 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         <input
                           type="text"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                          value="VERGARA RIOS VALERIA MARIA TERESA"
+                          :value="store.detalle ? store.detalle.titular : ''"
+                          readonly
                         />
                       </div>
                       <div>
