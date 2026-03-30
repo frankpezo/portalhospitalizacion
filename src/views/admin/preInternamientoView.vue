@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 
 const activeSearchTab = ref('paciente')
+const paso = ref(1) // 1: búsqueda, 2: detalle y formulario
 const store = buscarPacienteStore()
 
 const formPaciente = ref({ modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' })
@@ -27,15 +28,25 @@ async function buscarPorPaciente() {
   if (formPaciente.value.nombres) payload.nombres = formPaciente.value.nombres
   await store.buscarpaciente(payload)
   currentPage.value = 1
-
-  //Para comprobar que aparezca el dtallde la cuenta
+  // Si la búsqueda fue completa y hay detalle, pasar a paso 2
+  if (
+    formPaciente.value.apepat &&
+    formPaciente.value.apemat &&
+    formPaciente.value.nombres &&
+    store.detalle
+  ) {
+    paso.value = 2
+  }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
 async function buscarPorCuenta() {
   const payload = { modo: 'CUENTA', numeroCuenta: formCuenta.value.numeroCuenta }
   await store.buscarpaciente(payload)
-
+  // Si encuentra detalle, pasar a paso 2
+  if (store.detalle) {
+    paso.value = 2
+  }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
 
@@ -51,6 +62,9 @@ async function seleccionarPaciente(paciente) {
   // Restaurar la lista si se limpió
   if (store.pacientes.length === 0) {
     store.pacientes = pacientesPrevios
+  }
+  if (store.detalle) {
+    paso.value = 2
   }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
@@ -101,8 +115,8 @@ function formatearFecha(fecha) {
           </div>
         </div>
 
-        <!-- Paso 1: badge encima de los tabs -->
-        <div id="paso1">
+        <!-- Paso 1: búsqueda -->
+        <div v-if="paso === 1" id="paso1">
           <div class="flex flex-row items-center gap-4 px-8 pt-6 pb-0">
             <span
               class="inline-flex items-center gap-2 rounded-full bg-[#3F8F94] text-white px-5 py-2 text-sm font-semibold shadow-md border border-[#3F8F94]/20"
@@ -236,8 +250,16 @@ function formatearFecha(fecha) {
         </div>
         <div class="my-10 h-px bg-slate-200"></div>
 
-        <!-- Búsqueda de paciente si se busca por nombres o apellidos listará una tabla, solo para modo PACIENTE tabla-->
-        <div class="rounded-2xl border border-slate-200 bg-white mt-8 mb-10 shadow-lg">
+        <!-- Tabla de resultados solo en búsqueda parcial y paso 1 -->
+        <div
+          v-if="
+            paso === 1 &&
+            activeSearchTab === 'paciente' &&
+            store.pacientes.length > 0 &&
+            !(formPaciente.apepat && formPaciente.apemat && formPaciente.nombres)
+          "
+          class="rounded-2xl border border-slate-200 bg-white mt-8 mb-10 shadow-lg"
+        >
           <div
             class="border-b border-slate-200 px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
           >
@@ -337,10 +359,33 @@ function formatearFecha(fecha) {
           </div>
         </div>
 
-        <!-- Paso2. Se mostrará información de la cuenta detalle del paciente selccionaod en la tabla a anterior o de auqel que fue buscado por campos completos en MODO PACIENT y por el MODO CUENTE-->
-        <div id="paso2">
+        <!-- Paso 2: Detalle y formulario -->
+        <div v-if="paso === 2" id="paso2">
+          <div class="flex justify-end items-center pt-8 pr-8">
+            <button
+              type="button"
+              class="px-4 py-2 rounded-lg border border-[#3F8F94] text-[#3F8F94] bg-white hover:bg-[#eaf6f7] transition font-semibold flex items-center gap-2 shadow-sm"
+              @click="paso = 1"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              Volver a búsqueda
+            </button>
+          </div>
           <div
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-8 mb-2"
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-4 mb-2"
           >
             <span
               class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
