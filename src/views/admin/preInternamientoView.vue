@@ -95,7 +95,7 @@ function formatearFecha(fecha) {
 
 <template>
   <section
-    class="w-full min-h-screen bg-gradient-to-br from-[#eaf6f7] to-[#f8fafc] py-8 px-2 sm:px-6"
+    class="w-full min-h-screen bg-linear-to-br from-[#eaf6f7] to-[#f8fafc] py-8 px-2 sm:px-6"
   >
     <div class="w-full px-0">
       <div
@@ -103,7 +103,7 @@ function formatearFecha(fecha) {
       >
         <!-- Header principal -->
         <div
-          class="bg-gradient-to-r from-[#3F8F94] to-[#5bb6b9] px-8 py-10 flex flex-col gap-2 sm:gap-4 sm:flex-row sm:items-center sm:justify-between shadow-lg"
+          class="bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] px-8 py-10 flex flex-col gap-2 sm:gap-4 sm:flex-row sm:items-center sm:justify-between shadow-lg"
         >
           <div>
             <h1 class="text-3xl font-bold text-white tracking-tight mb-2">Pre-Internamiento</h1>
@@ -149,7 +149,7 @@ function formatearFecha(fecha) {
                     limpiarBusqueda()
                   }
                 "
-                class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
+                class="flex-1 min-w-30 h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
                 :class="
                   activeSearchTab === 'paciente'
                     ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
@@ -166,7 +166,7 @@ function formatearFecha(fecha) {
                     limpiarBusqueda()
                   }
                 "
-                class="flex-1 min-w-[120px] h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
+                class="flex-1 min-w-30 h-12 px-4 text-base font-semibold transition-all duration-200 border-b-4"
                 :class="
                   activeSearchTab === 'cuenta'
                     ? 'border-[#3F8F94] text-[#3F8F94] bg-white z-10'
@@ -715,7 +715,7 @@ function formatearFecha(fecha) {
                   <div class="flex justify-end mt-12">
                     <button
                       type="button"
-                      class="rounded-xl bg-gradient-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                      class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
                     >
                       Seguir
                     </button>
