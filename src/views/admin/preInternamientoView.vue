@@ -748,6 +748,7 @@ watch(
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                           placeholder="Ej: Medicina Interna"
                           autocomplete="off"
+                          required
                         />
                         <ul
                           v-if="
@@ -780,6 +781,7 @@ watch(
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                           placeholder="Nombre del médico"
                           autocomplete="off"
+                          required
                         />
                         <ul
                           v-if="medicoDropdown && medicoInput && medicosFiltrados.length"
@@ -803,6 +805,7 @@ watch(
                       <select
                         v-model="tipoInternamiento"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        required
                       >
                         <option value="">Elija</option>
                         <option :value="1">Quirúrgico</option>
@@ -815,6 +818,7 @@ watch(
                       <select
                         v-model="paquete"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        required
                       >
                         <option value="">Elija</option>
                         <option value="S">Si</option>
@@ -826,6 +830,7 @@ watch(
                       <select
                         v-model="sucursal"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        required
                       >
                         <option value="">Elegir</option>
                         <option
@@ -844,6 +849,7 @@ watch(
                       <select
                         v-model="liquidador"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        required
                       >
                         <option value="">Elegir</option>
                         <option
@@ -856,6 +862,7 @@ watch(
                       </select>
                     </div>
                   </div>
+                  <br />
                   <div class="mt-10">
                     <h3 class="font-bold text-slate-700 mb-4">Datos del Responsable</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -865,7 +872,8 @@ watch(
                           type="text"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                           :value="store.detalle ? store.detalle.titular : ''"
-                          readonly
+                          placeholder="Nombre responsable"
+                          required
                         />
                       </div>
                       <div>
@@ -874,6 +882,8 @@ watch(
                           type="text"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                           value=""
+                          placeholder="Dirección de casa"
+                          required
                         />
                       </div>
                       <div>
@@ -882,13 +892,15 @@ watch(
                           type="text"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                           value=""
+                          placeholder="Número de teléfono"
+                          required
                         />
                       </div>
                     </div>
                   </div>
                   <div class="flex justify-end mt-12">
                     <button
-                      type="button"
+                      type="submit"
                       class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
                     >
                       Seguir
