@@ -4,6 +4,7 @@ import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
+import { liquidadoresStore } from '@/stores/liquidador.store'
 
 const activeSearchTab = ref('paciente')
 const paso = ref(1) // 1: búsqueda, 2: detalle y formulario
@@ -179,6 +180,22 @@ watch(
   () => sucursal.value,
   (nuevovalor) => {
     console.log('Sucursal: ', nuevovalor)
+  },
+)
+
+//LIQUIDADOR
+const liquidadorStore = liquidadoresStore()
+onMounted(() => {
+  if (liquidadorStore.liquidadores.length === 0) {
+    liquidadorStore.getLiquidador()
+  }
+})
+
+const liquidador = ref('')
+watch(
+  () => liquidador.value,
+  (nuevovalor) => {
+    console.log('Liquidador id_personal: ', nuevovalor)
   },
 )
 </script>
@@ -825,9 +842,17 @@ watch(
                         >Liquidador de CtaCte</label
                       >
                       <select
+                        v-model="liquidador"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                       >
-                        <option>Elegir</option>
+                        <option value="">Elegir</option>
+                        <option
+                          v-for="l in liquidadorStore.liquidadores"
+                          :key="l.idPersonal"
+                          :value="l.idPersonal"
+                        >
+                          {{ l.nombre }}
+                        </option>
                       </select>
                     </div>
                   </div>
