@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
@@ -146,6 +146,24 @@ function seleccionarMedico(med) {
   medicoDropdown.value = false
   console.log('Médico seleccionado:', med)
 }
+
+//Verificar el tipo de internamiento y paquete
+const tipoInternamiento = ref('')
+const paquete = ref('')
+
+watch(
+  () => tipoInternamiento.value,
+  (nuevoValor) => {
+    console.log('Tipo Internamiento seleccionado:', nuevoValor)
+  },
+)
+
+watch(
+  () => paquete.value,
+  (nuevoValor) => {
+    console.log('Paquete seleccionado:', nuevoValor)
+  },
+)
 </script>
 
 <template>
@@ -749,17 +767,24 @@ function seleccionarMedico(med) {
                         >Tipo Internamiento</label
                       >
                       <select
+                        v-model="tipoInternamiento"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                       >
-                        <option>Elija</option>
+                        <option value="">Elija</option>
+                        <option :value="1">Quirúrgico</option>
+                        <option :value="2">Tratamiento médico</option>
+                        <option :value="3">Obstétrico</option>
                       </select>
                     </div>
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
                       <select
+                        v-model="paquete"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                       >
-                        <option>No</option>
+                        <option value="">Elija</option>
+                        <option value="S">Si</option>
+                        <option value="N">No</option>
                       </select>
                     </div>
                     <div>
