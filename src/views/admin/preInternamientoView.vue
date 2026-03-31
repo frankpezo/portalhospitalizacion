@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
+import { sucursalesStore } from '@/stores/sucursal.store'
 
 const activeSearchTab = ref('paciente')
 const paso = ref(1) // 1: búsqueda, 2: detalle y formulario
@@ -162,6 +163,22 @@ watch(
   () => paquete.value,
   (nuevoValor) => {
     console.log('Paquete seleccionado:', nuevoValor)
+  },
+)
+
+//SUCURSALES
+const sucursalStore = sucursalesStore()
+onMounted(() => {
+  if (sucursalStore.sucursales.length === 0) {
+    sucursalStore.getSucursal()
+  }
+})
+
+const sucursal = ref('')
+watch(
+  () => sucursal.value,
+  (nuevovalor) => {
+    console.log('Sucursal: ', nuevovalor)
   },
 )
 </script>
@@ -790,9 +807,17 @@ watch(
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Sede</label>
                       <select
+                        v-model="sucursal"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                       >
-                        <option>Principal</option>
+                        <option value="">Elegir</option>
+                        <option
+                          v-for="s in sucursalStore.sucursales"
+                          :key="s.numero"
+                          :value="s.numero"
+                        >
+                          {{ s.nombre }}
+                        </option>
                       </select>
                     </div>
                     <div>
