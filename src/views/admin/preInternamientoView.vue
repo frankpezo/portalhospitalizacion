@@ -805,6 +805,7 @@ async function registrarPrimerFormulario() {
 
             <br /><br />
             <div class="mt-10">
+              <!-- Primer formulario preinternamiento-->
               <div class="bg-white rounded-2xl shadow-lg p-10">
                 <h2 class="text-2xl font-bold text-[#3F8F94] mb-8">
                   Formulario de Pre Internamiento
@@ -973,6 +974,7 @@ async function registrarPrimerFormulario() {
                       </div>
                     </div>
                   </div>
+                  <br />
                   <div class="flex justify-end mt-12">
                     <button
                       type="submit"
@@ -983,6 +985,135 @@ async function registrarPrimerFormulario() {
                     </button>
                   </div>
                 </form>
+              </div>
+
+              <!--Segundo formulario preinternamiento-->
+              <div
+                class="mt-8 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
+              >
+                <div
+                  class="bg-linear-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
+                >
+                  <p class="text-lg text-slate-600 mt-1">
+                    Resumen del preinternamiento y sección de diagnósticos
+                  </p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                    <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
+                      <p class="text-xs uppercase tracking-wide text-slate-500">
+                        Proc. Pre Intern.
+                      </p>
+                      <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
+                        {{ formatearFecha(store.detalle?.fechaInicio) || '-' }}
+                      </p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
+                      <p class="text-xs uppercase tracking-wide text-slate-500">Especialidad</p>
+                      <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
+                        {{ especialidadInput || '-' }}
+                      </p>
+                    </div>
+                    <div
+                      class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                    >
+                      <p class="text-xs uppercase tracking-wide text-slate-500">Médico</p>
+                      <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                        {{ medicoInput || '-' }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <br />
+                  <div
+                    class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+                  >
+                    <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200">
+                      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                        <div class="justify-self-start">
+                          <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-[#3F8F94] hover:text-[#2f6f73] hover:bg-[#f0f8f8] transition"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M15 19l-7-7 7-7"
+                              />
+                            </svg>
+                            Retroceder
+                          </button>
+                        </div>
+
+                        <h4 class="text-base font-bold text-slate-800 text-center">Diagnósticos</h4>
+
+                        <div class="justify-self-end">
+                          <button
+                            type="button"
+                            class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] px-4 py-2 text-sm font-semibold text-white shadow hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              class="h-4 w-4"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 4v16m8-8H4"
+                              />
+                            </svg>
+                            Añadir
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <table class="w-full text-sm">
+                      <thead class="bg-slate-50 text-slate-700">
+                        <tr>
+                          <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                            Fecha
+                          </th>
+                          <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                            Médico
+                          </th>
+                          <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                            Especialidad
+                          </th>
+                          <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                            Tipo
+                          </th>
+                          <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                            Diagnóst.
+                          </th>
+                          <th class="px-4 py-3 border-b border-slate-200 text-center font-semibold">
+                            &nbsp;
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td colspan="6" class="px-4 py-12 text-center text-slate-500 bg-white">
+                            Aún no hay diagnósticos registrados.
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
