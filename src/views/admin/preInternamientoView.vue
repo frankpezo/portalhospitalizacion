@@ -5,6 +5,8 @@ import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
+import { primerformularioStore } from '@/stores/preinternamiento/primerformulario.store'
+import { errorAlert } from '@/utils/alert'
 
 const activeSearchTab = ref('paciente')
 const paso = ref(1) // 1: búsqueda, 2: detalle y formulario
@@ -198,6 +200,79 @@ watch(
     console.log('Liquidador id_personal: ', nuevovalor)
   },
 )
+
+const registroStore = primerformularioStore()
+const formResponsable = ref({
+  nombre: '',
+  direc: '',
+  fono: '',
+})
+
+watch(
+  () => store.detalle,
+  (detalle) => {
+    if (detalle?.titular) {
+      formResponsable.value.nombre = detalle.titular
+    }
+  },
+  { immediate: true },
+)
+
+async function registrarPrimerFormulario() {
+  if (!store.detalle?.idCtacte) {
+    errorAlert('Primero selecciona una cuenta válida')
+    return
+  }
+
+  if (!especialidadStore.especialidadSelected) {
+    errorAlert('Selecciona una especialidad')
+    return
+  }
+
+  if (!medicoStore.medicoSelected) {
+    errorAlert('Selecciona un médico')
+    return
+  }
+
+  if (!tipoInternamiento.value) {
+    errorAlert('Selecciona el tipo de internamiento')
+    return
+  }
+
+  if (!paquete.value) {
+    errorAlert('Selecciona si es paquete o no')
+    return
+  }
+
+  if (!sucursal.value) {
+    errorAlert('Selecciona una sede')
+    return
+  }
+
+  if (!liquidador.value) {
+    errorAlert('Selecciona un liquidador')
+    return
+  }
+
+  const payload = {
+    internamiento: {
+      idCtacte: store.detalle.idCtacte,
+      idMedico: medicoStore.medicoSelected.idPersonal,
+      idEspecialidad: especialidadStore.especialidadSelected.idEspecialidad,
+      tipoInt: String(tipoInternamiento.value),
+      sucursal: String(sucursal.value),
+      paquete: paquete.value,
+    },
+    responsable: {
+      nombre: formResponsable.value.nombre,
+      direc: formResponsable.value.direc,
+      fono: formResponsable.value.fono,
+    },
+    idLiqUser: String(liquidador.value),
+  }
+
+  await registroStore.registrarPrimerFormulario(payload)
+}
 </script>
 
 <template>
@@ -734,7 +809,7 @@ watch(
                 <h2 class="text-2xl font-bold text-[#3F8F94] mb-8">
                   Formulario de Pre Internamiento
                 </h2>
-                <form class="space-y-10">
+                <form class="space-y-10" @submit.prevent="registrarPrimerFormulario">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
@@ -870,8 +945,8 @@ watch(
                         <label class="block text-slate-700 font-semibold mb-2">Nombre</label>
                         <input
                           type="text"
+                          v-model="formResponsable.nombre"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                          :value="store.detalle ? store.detalle.titular : ''"
                           placeholder="Nombre responsable"
                           required
                         />
@@ -880,8 +955,8 @@ watch(
                         <label class="block text-slate-700 font-semibold mb-2">Dirección</label>
                         <input
                           type="text"
+                          v-model="formResponsable.direc"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                          value=""
                           placeholder="Dirección de casa"
                           required
                         />
@@ -890,8 +965,8 @@ watch(
                         <label class="block text-slate-700 font-semibold mb-2">Teléfono</label>
                         <input
                           type="text"
+                          v-model="formResponsable.fono"
                           class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                          value=""
                           placeholder="Número de teléfono"
                           required
                         />
@@ -901,6 +976,7 @@ watch(
                   <div class="flex justify-end mt-12">
                     <button
                       type="submit"
+                      :disabled="registroStore.loading"
                       class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
                     >
                       Seguir
