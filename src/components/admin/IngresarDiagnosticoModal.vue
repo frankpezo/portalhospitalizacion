@@ -1,7 +1,14 @@
 <script setup>
-import { ref, onMounted, computed, reactive } from 'vue'
+import { ref, onMounted, computed, reactive, watch } from 'vue'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
+
+const props = defineProps({
+  initialValues: {
+    type: Object,
+    default: () => ({}),
+  },
+})
 
 const emit = defineEmits(['close', 'submit'])
 
@@ -12,6 +19,8 @@ const fechaHoy = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
 
 const form = reactive({
   fechaInternamiento: fechaHoy,
+  idEspecialidad: '',
+  idMedico: '',
   especialidad: '',
   medico: '',
   diagnostico: '',
@@ -25,6 +34,8 @@ function cerrar() {
 }
 
 function agregarDiagnostico() {
+  form.especialidad = especialidadInput.value.trim()
+  form.medico = medicoInput.value.trim()
   emit('submit', { ...form })
 }
 
@@ -49,6 +60,7 @@ onMounted(() => {
 
 function seleccionarEspecialidad(esp) {
   especialidadInput.value = esp.nombre
+  form.idEspecialidad = esp.idEspecialidad
   especialidadStore.especialidadSelected = esp
   especialidadDropdown.value = false
 
@@ -76,10 +88,63 @@ onMounted(() => {
 
 function seleccionarMedico(med) {
   medicoInput.value = med.nombre
+  form.idMedico = med.idPersonal
   medicoStore.medicoSelected = med
   medicoDropdown.value = false
   console.log('Médico seleccionado:', med)
 }
+
+function aplicarIniciales() {
+  if (props.initialValues.fechaInternamiento) {
+    form.fechaInternamiento = props.initialValues.fechaInternamiento
+  }
+
+  if (props.initialValues.especialidadNombre && !especialidadInput.value) {
+    especialidadInput.value = props.initialValues.especialidadNombre
+    form.idEspecialidad = props.initialValues.especialidadId || ''
+  }
+
+  if (props.initialValues.medicoNombre && !medicoInput.value) {
+    medicoInput.value = props.initialValues.medicoNombre
+    form.idMedico = props.initialValues.medicoId || ''
+  }
+}
+
+watch(
+  () => props.initialValues,
+  () => {
+    aplicarIniciales()
+  },
+  { immediate: true, deep: true },
+)
+
+watch(
+  () => especialidadInput.value,
+  (valor) => {
+    console.log('watch modal especialidadInput:', valor)
+  },
+)
+
+watch(
+  () => medicoInput.value,
+  (valor) => {
+    console.log('watch modal medicoInput:', valor)
+  },
+)
+
+watch(
+  () => form.idEspecialidad,
+  (valor) => {
+    console.log('watch modal idEspecialidad:', valor)
+  },
+)
+
+watch(
+  () => form.idMedico,
+  (valor) => {
+    console.log('watch modal idMedico:', valor)
+  },
+)
 </script>
 
 <template>

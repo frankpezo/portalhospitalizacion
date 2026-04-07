@@ -220,6 +220,17 @@ function cerrarModalDiagnostico() {
   mostrarModalDiagnostico.value = false
 }
 
+function normalizarFechaInput(fecha) {
+  if (!fecha) return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return fecha
+
+  const match = fecha.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+  if (match) {
+    return `${match[3]}-${match[2]}-${match[1]}`
+  }
+  return ''
+}
+
 watch(
   () => store.detalle,
   (detalle) => {
@@ -1146,5 +1157,16 @@ async function registrarPrimerFormulario() {
     </div>
   </section>
 
-  <IngresarDiagnosticoModal v-if="mostrarModalDiagnostico" @close="cerrarModalDiagnostico" />
+  <IngresarDiagnosticoModal
+    v-if="mostrarModalDiagnostico"
+    :initial-values="{
+      fechaInternamiento: normalizarFechaInput(segundoDetalleStore.detalle?.fechaPre),
+      especialidadNombre: segundoDetalleStore.detalle?.especialidad || especialidadInput,
+      especialidadId: especialidadStore.especialidadSelected?.idEspecialidad || '',
+      medicoNombre: segundoDetalleStore.detalle?.medico || medicoInput,
+      medicoId:
+        segundoDetalleStore.detalle?.idMedico || medicoStore.medicoSelected?.idPersonal || '',
+    }"
+    @close="cerrarModalDiagnostico"
+  />
 </template>
