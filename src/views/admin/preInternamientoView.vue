@@ -6,6 +6,7 @@ import { medicosStore } from '@/stores/medico.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { primerformularioStore } from '@/stores/preinternamiento/primerformulario.store'
+import { segundoformulariodetalleStore } from '@/stores/preinternamiento/segundoformulariodetalle.store'
 import { errorAlert } from '@/utils/alert'
 
 const activeSearchTab = ref('paciente')
@@ -202,6 +203,7 @@ watch(
 )
 
 const registroStore = primerformularioStore()
+const segundoDetalleStore = segundoformulariodetalleStore()
 const formResponsable = ref({
   nombre: '',
   direc: '',
@@ -271,7 +273,18 @@ async function registrarPrimerFormulario() {
     idLiqUser: String(liquidador.value),
   }
 
-  await registroStore.registrarPrimerFormulario(payload)
+  const resultado = await registroStore.registrarPrimerFormulario(payload)
+  const idInt = resultado?.idInt || registroStore.idIntGenerado
+
+  if (!idInt) {
+    errorAlert('No se recibió idInt desde el registro completo')
+    return
+  }
+
+  const detalle = await segundoDetalleStore.obtenerDetalleSegundoFormulario(idInt)
+  if (!detalle) {
+    errorAlert('Se registró, pero no se pudo cargar el detalle del segundo formulario')
+  }
 }
 </script>
 
@@ -1006,13 +1019,13 @@ async function registrarPrimerFormulario() {
                         Proc. Pre Intern.
                       </p>
                       <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
-                        {{ formatearFecha(store.detalle?.fechaInicio) || '-' }}
+                        {{ formatearFecha(segundoDetalleStore.detalle?.fechaPre) || '-' }}
                       </p>
                     </div>
                     <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
                       <p class="text-xs uppercase tracking-wide text-slate-500">Especialidad</p>
                       <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
-                        {{ especialidadInput || '-' }}
+                        {{ segundoDetalleStore.detalle?.especialidad?.trim() || '-' }}
                       </p>
                     </div>
                     <div
@@ -1020,7 +1033,7 @@ async function registrarPrimerFormulario() {
                     >
                       <p class="text-xs uppercase tracking-wide text-slate-500">Médico</p>
                       <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
-                        {{ medicoInput || '-' }}
+                        {{ segundoDetalleStore.detalle?.medico?.trim() || '-' }}
                       </p>
                     </div>
                   </div>
