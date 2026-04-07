@@ -7,6 +7,7 @@ import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { primerformularioStore } from '@/stores/preinternamiento/primerformulario.store'
 import { segundoformulariodetalleStore } from '@/stores/preinternamiento/segundoformulariodetalle.store'
+import IngresarDiagnosticoModal from '@/components/admin/IngresarDiagnosticoModal.vue'
 import { errorAlert } from '@/utils/alert'
 
 const activeSearchTab = ref('paciente')
@@ -204,11 +205,20 @@ watch(
 
 const registroStore = primerformularioStore()
 const segundoDetalleStore = segundoformulariodetalleStore()
+const mostrarModalDiagnostico = ref(false)
 const formResponsable = ref({
   nombre: '',
   direc: '',
   fono: '',
 })
+
+function abrirModalDiagnostico() {
+  mostrarModalDiagnostico.value = true
+}
+
+function cerrarModalDiagnostico() {
+  mostrarModalDiagnostico.value = false
+}
 
 watch(
   () => store.detalle,
@@ -1072,6 +1082,7 @@ async function registrarPrimerFormulario() {
                         <div class="justify-self-end">
                           <button
                             type="button"
+                            @click="abrirModalDiagnostico"
                             class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] px-4 py-2 text-sm font-semibold text-white shadow hover:from-[#357c80] hover:to-[#3F8F94] transition"
                           >
                             <svg
@@ -1134,4 +1145,6 @@ async function registrarPrimerFormulario() {
       </div>
     </div>
   </section>
+
+  <IngresarDiagnosticoModal v-if="mostrarModalDiagnostico" @close="cerrarModalDiagnostico" />
 </template>
