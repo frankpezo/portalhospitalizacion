@@ -1,5 +1,7 @@
 <script setup>
-import { reactive } from 'vue'
+import { ref, onMounted, computed, reactive } from 'vue'
+import { especialidadesStore } from '@/stores/especialidad.store'
+import { medicosStore } from '@/stores/medico.store'
 
 const emit = defineEmits(['close', 'submit'])
 
@@ -24,6 +26,59 @@ function cerrar() {
 
 function agregarDiagnostico() {
   emit('submit', { ...form })
+}
+
+//Listar las especialidades
+const especialidadStore = especialidadesStore()
+const especialidadInput = ref('')
+const especialidadDropdown = ref(false)
+
+const especialidadesFiltradas = computed(() =>
+  especialidadInput.value
+    ? especialidadStore.especialidades.filter((e) =>
+        e.nombre.toLowerCase().includes(especialidadInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+onMounted(() => {
+  if (especialidadStore.especialidades.length === 0) {
+    especialidadStore.getEspecialidad()
+  }
+})
+
+function seleccionarEspecialidad(esp) {
+  especialidadInput.value = esp.nombre
+  especialidadStore.especialidadSelected = esp
+  especialidadDropdown.value = false
+
+  console.log('Especialidad seleccionada:', esp)
+}
+
+//Listar los médicos
+const medicoStore = medicosStore()
+const medicoInput = ref('')
+const medicoDropdown = ref(false)
+
+const medicosFiltrados = computed(() =>
+  medicoInput.value
+    ? medicoStore.medicos.filter((m) =>
+        m.nombre.toLowerCase().includes(medicoInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+onMounted(() => {
+  if (medicoStore.medicos.length === 0) {
+    medicoStore.getMedico()
+  }
+})
+
+function seleccionarMedico(med) {
+  medicoInput.value = med.nombre
+  medicoStore.medicoSelected = med
+  medicoDropdown.value = false
+  console.log('Médico seleccionado:', med)
 }
 </script>
 
@@ -69,20 +124,62 @@ function agregarDiagnostico() {
 
           <div class="space-y-2">
             <label class="block text-sm font-semibold text-slate-700">Especialidad</label>
-            <input
-              v-model="form.especialidad"
-              type="text"
-              class="w-full min-h-13 rounded-xl border border-slate-300 px-4 py-3.5 text-sm focus:border-[#3F8F94] outline-none"
-            />
+            <div class="relative">
+              <input
+                type="text"
+                v-model="especialidadInput"
+                @focus="especialidadDropdown = true"
+                @input="especialidadDropdown = true"
+                @blur="() => setTimeout(() => (especialidadDropdown = false), 150)"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                placeholder="Ej: Medicina Interna"
+                autocomplete="off"
+                required
+              />
+              <ul
+                v-if="especialidadDropdown && especialidadInput && especialidadesFiltradas.length"
+                class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+              >
+                <li
+                  v-for="esp in especialidadesFiltradas"
+                  :key="esp.idEspecialidad"
+                  @mousedown.prevent="seleccionarEspecialidad(esp)"
+                  class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                >
+                  {{ esp.nombre }}
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div class="space-y-2">
             <label class="block text-sm font-semibold text-slate-700">Médico</label>
-            <input
-              v-model="form.medico"
-              type="text"
-              class="w-full min-h-13 rounded-xl border border-slate-300 px-4 py-3.5 text-sm focus:border-[#3F8F94] outline-none"
-            />
+            <div class="relative">
+              <input
+                type="text"
+                v-model="medicoInput"
+                @focus="medicoDropdown = true"
+                @input="medicoDropdown = true"
+                @blur="() => setTimeout(() => (medicoDropdown = false), 150)"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                placeholder="Nombre del médico"
+                autocomplete="off"
+                required
+              />
+              <ul
+                v-if="medicoDropdown && medicoInput && medicosFiltrados.length"
+                class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+              >
+                <li
+                  v-for="med in medicosFiltrados"
+                  :key="med.idPersonal"
+                  @mousedown.prevent="seleccionarMedico(med)"
+                  class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                >
+                  {{ med.nombre }}
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div class="space-y-2">
