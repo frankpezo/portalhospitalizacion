@@ -2,6 +2,7 @@
 import { ref, onMounted, computed, reactive, watch } from 'vue'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
+import { ciesStore } from '@/stores/ciediagnostico.store'
 
 const props = defineProps({
   initialValues: {
@@ -47,7 +48,9 @@ const especialidadDropdown = ref(false)
 const especialidadesFiltradas = computed(() =>
   especialidadInput.value
     ? especialidadStore.especialidades.filter((e) =>
-        e.nombre.toLowerCase().includes(especialidadInput.value.toLowerCase()),
+        String(e?.nombre || '')
+          .toLowerCase()
+          .includes(String(especialidadInput.value || '').toLowerCase()),
       )
     : [],
 )
@@ -75,7 +78,9 @@ const medicoDropdown = ref(false)
 const medicosFiltrados = computed(() =>
   medicoInput.value
     ? medicoStore.medicos.filter((m) =>
-        m.nombre.toLowerCase().includes(medicoInput.value.toLowerCase()),
+        String(m?.nombre || '')
+          .toLowerCase()
+          .includes(String(medicoInput.value || '').toLowerCase()),
       )
     : [],
 )
@@ -145,6 +150,43 @@ watch(
     console.log('watch modal idMedico:', valor)
   },
 )
+
+//Listar los cies
+const cieStore = ciesStore()
+const cieInput = ref('')
+const cieDropdown = ref(false)
+
+const ciesFiltrados = computed(() => {
+  const termino = String(cieInput.value || '')
+    .trim()
+    .toLowerCase()
+
+  if (!termino) {
+    return []
+  }
+
+  return cieStore.cies.filter((c) => {
+    const descripcion = String(c?.descripcion || '').toLowerCase()
+    const codigo = String(c?.codigo || '').toLowerCase()
+    return descripcion.includes(termino) || codigo.includes(termino)
+  })
+})
+
+onMounted(() => {
+  if (cieStore.cies.length === 0) {
+    cieStore.getCie()
+  }
+})
+
+function seleccionarCie(cie) {
+  cieInput.value = cie.descripcion
+  form.codigoCie10 = cie.codigo
+  form.cie10 = cie.descripcion
+  cieStore.cieSelected = cie
+  cieDropdown.value = false
+
+  console.log('CIE seleccionado:', cie)
+}
 </script>
 
 <template>
@@ -258,21 +300,36 @@ watch(
 
           <div class="space-y-2">
             <label class="block text-sm font-semibold text-slate-700">Código Cie10</label>
-            <input
-              v-model="form.codigoCie10"
-              type="text"
-              class="w-full min-h-13 rounded-xl border border-slate-300 px-4 py-3.5 text-sm focus:border-[#3F8F94] outline-none"
-            />
+            <div class="relative">
+              <input
+                type="text"
+                v-model="cieInput"
+                @focus="cieDropdown = true"
+                @input="cieDropdown = true"
+                @blur="() => setTimeout(() => (cieDropdown = false), 150)"
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                placeholder="Ej: A00.0"
+                autocomplete="off"
+              />
+              <ul
+                v-if="cieDropdown && cieInput && ciesFiltrados.length"
+                class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+              >
+                <li
+                  v-for="cie in ciesFiltrados"
+                  :key="cie.codigo"
+                  @mousedown.prevent="seleccionarCie(cie)"
+                  class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                >
+                  {{ cie.codigo }} - {{ cie.descripcion }}
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div class="space-y-2">
+          <!--   <div class="space-y-2">
             <label class="block text-sm font-semibold text-slate-700">Cie10</label>
-            <input
-              v-model="form.cie10"
-              type="text"
-              class="w-full min-h-13 rounded-xl border border-slate-300 px-4 py-3.5 text-sm focus:border-[#3F8F94] outline-none"
-            />
-          </div>
+          </div> -->
 
           <div class="space-y-2 lg:col-span-2">
             <label class="block text-sm font-semibold text-slate-700">Otro diagnóstico</label>
