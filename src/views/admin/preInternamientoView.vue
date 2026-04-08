@@ -1160,6 +1160,7 @@ async function registrarPrimerFormulario() {
   <IngresarDiagnosticoModal
     v-if="mostrarModalDiagnostico"
     :initial-values="{
+      idInt: segundoDetalleStore.detalle?.idInt || registroStore.idIntGenerado || '',
       fechaInternamiento: normalizarFechaInput(segundoDetalleStore.detalle?.fechaPre),
       especialidadNombre: segundoDetalleStore.detalle?.especialidad || especialidadInput,
       especialidadId: especialidadStore.especialidadSelected?.idEspecialidad || '',

@@ -19,6 +19,7 @@ const fechaHoy = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
   .split('T')[0]
 
 const form = reactive({
+  idInt: '',
   fechaInternamiento: fechaHoy,
   idEspecialidad: '',
   idMedico: '',
@@ -37,7 +38,7 @@ function cerrar() {
 function agregarDiagnostico() {
   form.especialidad = especialidadInput.value.trim()
   form.medico = medicoInput.value.trim()
-  emit('submit', { ...form })
+  emit('submit', { ...form, tipoDiagnostico: tipodiagnostico.value })
 }
 
 //Listar las especialidades
@@ -100,6 +101,9 @@ function seleccionarMedico(med) {
 }
 
 function aplicarIniciales() {
+  form.idInt =
+    props.initialValues.idInt || props.initialValues.idInternamiento || props.initialValues.id || ''
+
   if (props.initialValues.fechaInternamiento) {
     form.fechaInternamiento = props.initialValues.fechaInternamiento
   }
@@ -166,9 +170,9 @@ const ciesFiltrados = computed(() => {
   }
 
   return cieStore.cies.filter((c) => {
-    const descripcion = String(c?.descripcion || '').toLowerCase()
+    const etiqueta = String(c?.descripcion || c?.nombre || '').toLowerCase()
     const codigo = String(c?.codigo || '').toLowerCase()
-    return descripcion.includes(termino) || codigo.includes(termino)
+    return etiqueta.includes(termino) || codigo.includes(termino)
   })
 })
 
@@ -179,14 +183,27 @@ onMounted(() => {
 })
 
 function seleccionarCie(cie) {
-  cieInput.value = cie.descripcion
-  form.codigoCie10 = cie.codigo
-  form.cie10 = cie.descripcion
+  const etiqueta = String(cie?.descripcion || cie?.nombre || '')
+  const codigo = String(cie?.codigo || '')
+  const textoSeleccionado = codigo ? `${codigo} - ${etiqueta}` : etiqueta
+
+  cieInput.value = textoSeleccionado
+  form.codigoCie10 = codigo
+  form.cie10 = etiqueta
   cieStore.cieSelected = cie
   cieDropdown.value = false
 
   console.log('CIE seleccionado:', cie)
 }
+
+//Tipo de diagnóstico
+const tipodiagnostico = ref('')
+watch(
+  () => tipodiagnostico.value,
+  (nuevoValor) => {
+    console.log('Tipo de diagnóstico seleccionado:', nuevoValor)
+  },
+)
 </script>
 
 <template>
@@ -220,16 +237,27 @@ function seleccionarCie(cie) {
 
       <form class="p-6 sm:p-8 md:p-10" @submit.prevent="agregarDiagnostico">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-          <div class="space-y-2">
+          <div class="space-y-2 lg:col-start-1 lg:row-start-1">
             <label class="block text-sm font-semibold text-slate-700">Fecha internamiento</label>
             <input
               v-model="form.fechaInternamiento"
               type="date"
               class="w-full min-h-13 rounded-xl border border-slate-300 px-4 py-3.5 text-sm focus:border-[#3F8F94] outline-none"
+              required
             />
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-2 lg:col-start-2 lg:row-start-1">
+            <label class="block text-sm font-semibold text-slate-700">ID Int</label>
+            <input
+              v-model="form.idInt"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-600"
+              readonly
+            />
+          </div>
+
+          <div class="space-y-2 lg:col-start-2 lg:row-start-2">
             <label class="block text-sm font-semibold text-slate-700">Especialidad</label>
             <div class="relative">
               <input
@@ -259,7 +287,7 @@ function seleccionarCie(cie) {
             </div>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-2 lg:col-start-1 lg:row-start-2">
             <label class="block text-sm font-semibold text-slate-700">Médico</label>
             <div class="relative">
               <input
@@ -289,41 +317,54 @@ function seleccionarCie(cie) {
             </div>
           </div>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-semibold text-slate-700">Diagnóstico</label>
-            <input
-              v-model="form.diagnostico"
-              type="text"
-              class="w-full min-h-13 rounded-xl border border-slate-300 px-4 py-3.5 text-sm focus:border-[#3F8F94] outline-none"
-            />
+          <div class="space-y-2 lg:col-start-1 lg:row-start-3">
+            <p class="text-base font-semibold tracking-wide text-slate-800">Diagnóstico</p>
           </div>
 
-          <div class="space-y-2">
-            <label class="block text-sm font-semibold text-slate-700">Código Cie10</label>
-            <div class="relative">
-              <input
-                type="text"
-                v-model="cieInput"
-                @focus="cieDropdown = true"
-                @input="cieDropdown = true"
-                @blur="() => setTimeout(() => (cieDropdown = false), 150)"
+          <div
+            class="lg:col-span-2 lg:row-start-4 grid grid-cols-1 lg:grid-cols-[18rem_1fr] gap-6 lg:gap-8"
+          >
+            <div class="space-y-2">
+              <label class="block text-sm font-semibold text-slate-700">Tipo de diagnóstico</label>
+              <select
+                v-model="tipodiagnostico"
                 class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                placeholder="Ej: A00.0"
-                autocomplete="off"
-              />
-              <ul
-                v-if="cieDropdown && cieInput && ciesFiltrados.length"
-                class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                required
               >
-                <li
-                  v-for="cie in ciesFiltrados"
-                  :key="cie.codigo"
-                  @mousedown.prevent="seleccionarCie(cie)"
-                  class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                <option value="">Elija</option>
+                <option value="D">Definitivo</option>
+                <option value="P">Presuntivo</option>
+              </select>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-semibold text-slate-700"> Cie10</label>
+              <div class="relative">
+                <input
+                  type="text"
+                  v-model="cieInput"
+                  @focus="cieDropdown = true"
+                  @input="cieDropdown = true"
+                  @blur="() => setTimeout(() => (cieDropdown = false), 150)"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                  placeholder="Ej: A00.0"
+                  autocomplete="off"
+                  required
+                />
+                <ul
+                  v-if="cieDropdown && cieInput && ciesFiltrados.length"
+                  class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
                 >
-                  {{ cie.codigo }} - {{ cie.descripcion }}
-                </li>
-              </ul>
+                  <li
+                    v-for="cie in ciesFiltrados"
+                    :key="cie.codigo"
+                    @mousedown.prevent="seleccionarCie(cie)"
+                    class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                  >
+                    {{ cie.codigo }} - {{ cie.descripcion || cie.nombre }}
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
 
