@@ -11,7 +11,7 @@ import IngresarDiagnosticoModal from '@/components/admin/IngresarDiagnosticoModa
 import { errorAlert } from '@/utils/alert'
 
 const activeSearchTab = ref('paciente')
-const paso = ref(1) // 1: búsqueda, 2: detalle y formulario
+const paso = ref(1) // 1: búsqueda, 2: primer formulario, 3: segundo formulario
 const store = buscarPacienteStore()
 
 const formPaciente = ref({ modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' })
@@ -305,7 +305,10 @@ async function registrarPrimerFormulario() {
   const detalle = await segundoDetalleStore.obtenerDetalleSegundoFormulario(idInt)
   if (!detalle) {
     errorAlert('Se registró, pero no se pudo cargar el detalle del segundo formulario')
+    return
   }
+
+  paso.value = 3
 }
 </script>
 
@@ -575,8 +578,8 @@ async function registrarPrimerFormulario() {
           </div>
         </div>
 
-        <!-- Paso 2: Detalle y formulario -->
-        <div v-if="paso === 2" id="paso2">
+        <!-- Paso 2 y 3 -->
+        <div v-if="paso >= 2" id="paso2">
           <div class="flex justify-end items-center pt-8 pr-8">
             <button
               type="button"
@@ -618,15 +621,20 @@ async function registrarPrimerFormulario() {
                 <rect x="4" y="11" width="16" height="2" rx="1" />
                 <rect x="4" y="16" width="10" height="2" rx="1" />
               </svg>
-              Paso 2: Registro de pre-internamiento
+              {{ paso === 2 ? 'Paso 2: Registro de pre-internamiento' : 'Paso 3: Diagnósticos' }}
             </span>
           </div>
           <!-- Detalles de cuenta y formulario de Pre Internamiento (solo diseño, datos estáticos) -->
           <div class="px-8 py-8">
-            <h2 class="text-2xl font-bold text-slate-900 mb-6">Detalles de la cuenta</h2>
-            <br />
+            <h2 v-if="paso === 2" class="text-2xl font-bold text-slate-900 mb-6">
+              Detalles de la cuenta
+            </h2>
+            <br v-if="paso === 2" />
             <!-- Datos de cuenta -->
-            <div v-if="store.detalle" class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8">
+            <div
+              v-if="paso === 2 && store.detalle"
+              class="bg-slate-50 rounded-xl shadow-sm p-6 mb-8 py-8"
+            >
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8">
                 <!-- CtaCte -->
                 <div class="flex items-center gap-3">
@@ -838,9 +846,9 @@ async function registrarPrimerFormulario() {
             </div>
 
             <br /><br />
-            <div class="mt-10">
+            <div class="mt-10" v-if="paso >= 2">
               <!-- Primer formulario preinternamiento-->
-              <div class="bg-white rounded-2xl shadow-lg p-10">
+              <div class="bg-white rounded-2xl shadow-lg p-10" v-if="paso === 2">
                 <h2 class="text-2xl font-bold text-[#3F8F94] mb-8">
                   Formulario de Pre Internamiento
                 </h2>
@@ -1024,6 +1032,7 @@ async function registrarPrimerFormulario() {
               <!--Segundo formulario preinternamiento-->
               <div
                 class="mt-8 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
+                v-if="paso === 3"
               >
                 <div
                   class="bg-linear-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
@@ -1069,6 +1078,7 @@ async function registrarPrimerFormulario() {
                           <button
                             type="button"
                             class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-[#3F8F94] hover:text-[#2f6f73] hover:bg-[#f0f8f8] transition"
+                            @click="paso = 2"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
