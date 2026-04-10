@@ -7,6 +7,7 @@ import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { primerformularioStore } from '@/stores/preinternamiento/primerformulario.store'
 import { segundoformulariodetalleStore } from '@/stores/preinternamiento/segundoformulariodetalle.store'
+import { verpreintdiagnosticoStore } from '@/stores/preinternamiento/verpreintdiagnostico.store'
 import IngresarDiagnosticoModal from '@/components/admin/IngresarDiagnosticoModal.vue'
 import { errorAlert } from '@/utils/alert'
 
@@ -205,6 +206,7 @@ watch(
 
 const registroStore = primerformularioStore()
 const segundoDetalleStore = segundoformulariodetalleStore()
+const diagnosticoListadoStore = verpreintdiagnosticoStore()
 const mostrarModalDiagnostico = ref(false)
 const formResponsable = ref({
   nombre: '',
@@ -218,6 +220,11 @@ function abrirModalDiagnostico() {
 
 function cerrarModalDiagnostico() {
   mostrarModalDiagnostico.value = false
+}
+
+async function cargarDiagnosticos(idInt) {
+  if (!idInt) return
+  await diagnosticoListadoStore.getpreintdiagnostico(idInt)
 }
 
 function normalizarFechaInput(fecha) {
@@ -309,6 +316,7 @@ async function registrarPrimerFormulario() {
   }
 
   paso.value = 3
+  await cargarDiagnosticos(idInt)
 }
 </script>
 
@@ -1150,7 +1158,21 @@ async function registrarPrimerFormulario() {
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
+                        <tr
+                          v-for="diag in diagnosticoListadoStore.preintdiagnosticos"
+                          :key="diag.idDiag"
+                          class="hover:bg-slate-50 transition"
+                        >
+                          <td class="px-4 py-3 border-b border-slate-200">{{ diag.fecha }}</td>
+                          <td class="px-4 py-3 border-b border-slate-200">{{ diag.medico }}</td>
+                          <td class="px-4 py-3 border-b border-slate-200">{{ diag.esp }}</td>
+                          <td class="px-4 py-3 border-b border-slate-200">{{ diag.tipo }}</td>
+                          <td class="px-4 py-3 border-b border-slate-200">{{ diag.cie10 }}</td>
+                          <td class="px-4 py-3 border-b border-slate-200 text-center">
+                            {{ diag.idDiag }}
+                          </td>
+                        </tr>
+                        <tr v-if="!diagnosticoListadoStore.preintdiagnosticos.length">
                           <td colspan="6" class="px-4 py-12 text-center text-slate-500 bg-white">
                             Aún no hay diagnósticos registrados.
                           </td>
@@ -1179,5 +1201,12 @@ async function registrarPrimerFormulario() {
         segundoDetalleStore.detalle?.idMedico || medicoStore.medicoSelected?.idPersonal || '',
     }"
     @close="cerrarModalDiagnostico"
+    @submit="
+      async () => {
+        await cargarDiagnosticos(
+          segundoDetalleStore.detalle?.idInt || registroStore.idIntGenerado || '',
+        )
+      }
+    "
   />
 </template>
