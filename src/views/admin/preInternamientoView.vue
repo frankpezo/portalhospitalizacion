@@ -588,7 +588,25 @@ async function registrarPrimerFormulario() {
 
         <!-- Paso 2 y 3 -->
         <div v-if="paso >= 2" id="paso2">
-          <div class="flex justify-end items-center pt-8 pr-8">
+          <div class="flex items-center justify-between gap-3 px-8 pt-8 mb-2">
+            <span
+              class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
+            >
+              <!-- Icono de lista moderna -->
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5 text-white"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <rect x="4" y="6" width="16" height="2" rx="1" />
+                <rect x="4" y="11" width="16" height="2" rx="1" />
+                <rect x="4" y="16" width="10" height="2" rx="1" />
+              </svg>
+              {{ paso === 2 ? 'Paso 2: Registro de pre-internamiento' : 'Paso 3: Diagnósticos' }}
+            </span>
+
             <button
               type="button"
               class="px-4 py-2 rounded-lg border border-[#3F8F94] text-[#3F8F94] bg-white hover:bg-[#eaf6f7] transition font-semibold flex items-center gap-2 shadow-sm"
@@ -610,27 +628,6 @@ async function registrarPrimerFormulario() {
               </svg>
               Volver a búsqueda
             </button>
-          </div>
-          <div
-            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-8 pt-4 mb-2"
-          >
-            <span
-              class="inline-flex items-center gap-2 bg-[#3F8F94] text-white text-sm font-semibold rounded-full px-5 py-2 shadow"
-            >
-              <!-- Icono de lista moderna -->
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <rect x="4" y="6" width="16" height="2" rx="1" />
-                <rect x="4" y="11" width="16" height="2" rx="1" />
-                <rect x="4" y="16" width="10" height="2" rx="1" />
-              </svg>
-              {{ paso === 2 ? 'Paso 2: Registro de pre-internamiento' : 'Paso 3: Diagnósticos' }}
-            </span>
           </div>
           <!-- Detalles de cuenta y formulario de Pre Internamiento (solo diseño, datos estáticos) -->
           <div class="px-8 py-8">
@@ -1112,7 +1109,7 @@ async function registrarPrimerFormulario() {
                           <button
                             type="button"
                             @click="abrirModalDiagnostico"
-                            class="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] px-4 py-2 text-sm font-semibold text-white shadow hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                            class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-4 py-2 text-sm font-semibold text-white shadow-md ring-1 ring-[#3F8F94]/20 transition hover:bg-[#357c80] hover:shadow-lg"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -1153,7 +1150,7 @@ async function registrarPrimerFormulario() {
                             Diagnóst.
                           </th>
                           <th class="px-4 py-3 border-b border-slate-200 text-center font-semibold">
-                            &nbsp;
+                            Acciones
                           </th>
                         </tr>
                       </thead>
@@ -1169,7 +1166,27 @@ async function registrarPrimerFormulario() {
                           <td class="px-4 py-3 border-b border-slate-200">{{ diag.tipo }}</td>
                           <td class="px-4 py-3 border-b border-slate-200">{{ diag.cie10 }}</td>
                           <td class="px-4 py-3 border-b border-slate-200 text-center">
-                            {{ diag.idDiag }}
+                            <button
+                              type="button"
+                              class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                              :title="`Eliminar diagnóstico ${diag.idDiag}`"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-4 w-4 shrink-0"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                                />
+                              </svg>
+                              <span>Eliminar</span>
+                            </button>
                           </td>
                         </tr>
                         <tr v-if="!diagnosticoListadoStore.preintdiagnosticos.length">
@@ -1179,6 +1196,18 @@ async function registrarPrimerFormulario() {
                         </tr>
                       </tbody>
                     </table>
+
+                    <div
+                      v-if="diagnosticoListadoStore.preintdiagnosticos.length"
+                      class="flex justify-center border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
+                    >
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
+                      >
+                        Finalizar preinternamiento
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
