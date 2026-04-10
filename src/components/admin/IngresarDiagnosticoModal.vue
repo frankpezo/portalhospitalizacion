@@ -3,6 +3,8 @@ import { ref, onMounted, computed, reactive, watch } from 'vue'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { medicosStore } from '@/stores/medico.store'
 import { ciesStore } from '@/stores/ciediagnostico.store'
+import { buscarPacienteStore } from '@/stores/buscarpaciente.store'
+import { preinternamientodiagnosticoStore } from '@/stores/preinternamiento/preinternamientodiagnostico.store'
 
 const props = defineProps({
   initialValues: {
@@ -35,10 +37,29 @@ function cerrar() {
   emit('close')
 }
 
-function agregarDiagnostico() {
+async function agregarDiagnostico() {
   form.especialidad = especialidadInput.value.trim()
   form.medico = medicoInput.value.trim()
-  emit('submit', { ...form, tipoDiagnostico: tipodiagnostico.value })
+
+  const idCtacteContexto =
+    props.initialValues.idCtacte ||
+    props.initialValues.idCtaCte ||
+    props.initialValues.idCuenta ||
+    pacienteStore.detalle?.idCtacte ||
+    ''
+
+  apiPreIntStore.setContextIds({
+    idInt: form.idInt || props.initialValues.idInt || props.initialValues.idInternamiento || '',
+    idCtacte: idCtacteContexto,
+  })
+
+  const payload = { ...form, tipoDiagnostico: tipodiagnostico.value }
+  const resultado = await apiPreIntStore.registrarDiagnostico(payload)
+
+  if (resultado?.estado === 'success') {
+    emit('submit', { ...payload, resultado })
+    cerrar()
+  }
 }
 
 //Listar las especialidades
@@ -204,6 +225,10 @@ watch(
     console.log('Tipo de diagnóstico seleccionado:', nuevoValor)
   },
 )
+
+//Formulario preinternamiento diagnóstico
+const pacienteStore = buscarPacienteStore()
+const apiPreIntStore = preinternamientodiagnosticoStore()
 </script>
 
 <template>
@@ -385,9 +410,10 @@ watch(
         <div class="pt-8 flex justify-end">
           <button
             type="submit"
+            :disabled="apiPreIntStore.loading"
             class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] px-6 py-3 text-sm font-bold text-white hover:from-[#357c80] hover:to-[#3F8F94] transition"
           >
-            Agregar Diagnóstico
+            {{ apiPreIntStore.loading ? 'Guardando...' : 'Agregar Diagnóstico' }}
           </button>
         </div>
       </form>
