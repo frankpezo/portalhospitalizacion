@@ -272,7 +272,7 @@ const apiPreIntStore = preinternamientodiagnosticoStore()
             />
           </div>
 
-          <div class="space-y-2 lg:col-start-2 lg:row-start-1">
+          <div class="space-y-2 lg:col-start-2 lg:row-start-1 hidden">
             <label class="block text-sm font-semibold text-slate-700">ID Int</label>
             <input
               v-model="form.idInt"
