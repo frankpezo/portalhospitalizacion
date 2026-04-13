@@ -9,7 +9,7 @@ import { primerformularioStore } from '@/stores/preinternamiento/primerformulari
 import { segundoformulariodetalleStore } from '@/stores/preinternamiento/segundoformulariodetalle.store'
 import { verpreintdiagnosticoStore } from '@/stores/preinternamiento/verpreintdiagnostico.store'
 import IngresarDiagnosticoModal from '@/components/admin/IngresarDiagnosticoModal.vue'
-import { errorAlert } from '@/utils/alert'
+import { errorAlert, confirmAlert } from '@/utils/alert'
 
 const activeSearchTab = ref('paciente')
 const paso = ref(1) // 1: búsqueda, 2: primer formulario, 3: segundo formulario
@@ -94,7 +94,20 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
 
 function formatearFecha(fecha) {
   if (!fecha) return ''
-  return new Date(fecha).toLocaleDateString('es-PE', {
+
+  const texto = String(fecha).trim()
+
+  // Si ya viene como dd/mm/yyyy desde backend, se muestra tal cual.
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(texto)) {
+    return texto
+  }
+
+  const fechaParseada = new Date(texto)
+  if (Number.isNaN(fechaParseada.getTime())) {
+    return ''
+  }
+
+  return fechaParseada.toLocaleDateString('es-PE', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -328,6 +341,30 @@ async function finalizarPreinternamientoActual() {
   if (ok) {
     paso.value = 1
     mostrarModalDiagnostico.value = false
+  }
+}
+
+// ELIMIMAR DIAGNÓSTICO
+async function eliminarDiagnostico(diag) {
+  const idInt = String(
+    diag?.idInt || segundoDetalleStore.detalle?.idInt || registroStore.idIntGenerado || '',
+  )
+  const idDiag = String(diag?.idDiag || '')
+
+  if (!idInt || !idDiag) {
+    errorAlert('Falta idInt o idDiag para eliminar')
+    return
+  }
+
+  const confirm = await confirmAlert(
+    'Eliminar diagnóstico',
+    '¿Seguro de eliminar este diagnóstico?',
+  )
+  if (!confirm.isConfirmed) return
+
+  const ok = await diagnosticoListadoStore.eliminarPreintDiagnostico(idInt, idDiag)
+  if (ok) {
+    await cargarDiagnosticos(idInt)
   }
 }
 </script>
@@ -1180,6 +1217,7 @@ async function finalizarPreinternamientoActual() {
                           <td class="px-4 py-3 border-b border-slate-200 text-center">
                             <button
                               type="button"
+                              @click="eliminarDiagnostico(diag)"
                               class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
                               :title="`Eliminar diagnóstico ${diag.idDiag}`"
                             >

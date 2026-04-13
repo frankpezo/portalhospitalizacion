@@ -57,5 +57,25 @@ export const verpreintdiagnosticoStore = defineStore('preintdiagnosticos', {
         this.loading = false
       }
     },
+
+    //Para eliminar elemento de la tabla
+    async eliminarPreintDiagnostico(idInt, idDiag) {
+      this.loading = true
+      try {
+        const { data } = await verpreintdiagnosticoService.eliminarPreintDiagnostico(idInt, idDiag)
+
+        if (data.estado !== 'success') {
+          throw new Error(data.mensaje || 'No se pudo eliminar el diagnóstico')
+        }
+
+        successAlert(data.mensaje || 'Diagnóstico eliminado correctamente')
+        return true
+      } catch (e) {
+        errorAlert(e.response?.data?.mensaje || e.message || 'Error al eliminar diagnóstico')
+        return false
+      } finally {
+        this.loading = false
+      }
+    },
   },
 })
