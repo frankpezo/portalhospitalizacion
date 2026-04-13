@@ -345,6 +345,7 @@ async function registrarPrimerFormulario() {
 
   const payload = {
     internamiento: {
+      idInt: String(store.detalle?.idIntActivo || ''),
       idCtacte: store.detalle.idCtacte,
       idMedico: medicoStore.medicoSelected.idPersonal,
       idEspecialidad: especialidadStore.especialidadSelected.idEspecialidad,
