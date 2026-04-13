@@ -8,4 +8,8 @@ export const verpreintdiagnosticoService = {
   finalizarPreinternamiento(payload) {
     return api.post('/finalizarpreinternamiento', payload)
   },
+
+  eliminarPreintDiagnostico(idInt, idDiag) {
+    return api.delete(`/eliminarpreintdiagnostico/${idInt}/${idDiag}`)
+  },
 }
