@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { verpreintdiagnosticoService } from '@/services/preinternamiento/verpreintdiagnostico.service'
-import { errorAlert } from '@/utils/alert'
+import { errorAlert, successAlert } from '@/utils/alert'
 
 export const verpreintdiagnosticoStore = defineStore('preintdiagnosticos', {
   state: () => ({
@@ -26,6 +26,33 @@ export const verpreintdiagnosticoStore = defineStore('preintdiagnosticos', {
         errorAlert(e.response?.data?.mensaje || e.message || 'Error al obtener diagnósticos')
         this.preintdiagnosticos = []
         return []
+      } finally {
+        this.loading = false
+      }
+    },
+
+    //Finalizar el preinternamiento
+    async finalizarPreinternamiento(idInt, idCtacte) {
+      this.loading = true
+      try {
+        const payload = {
+          idInt: String(idInt || ''),
+          idCtacte: String(idCtacte || ''),
+        }
+
+        const { data } = await verpreintdiagnosticoService.finalizarPreinternamiento(payload)
+
+        if (data.estado !== 'success') {
+          throw new Error(data.mensaje || 'No se pudo finalizar el pre internamiento')
+        }
+
+        successAlert(data.mensaje || 'Pre internamiento finalizado correctamente')
+        this.preintdiagnosticos = []
+        this.preintdiagnosticoSelected = null
+        return true
+      } catch (e) {
+        errorAlert(e.response?.data?.mensaje || e.message || 'Error al finalizar pre internamiento')
+        return false
       } finally {
         this.loading = false
       }

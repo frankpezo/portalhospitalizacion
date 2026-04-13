@@ -318,6 +318,18 @@ async function registrarPrimerFormulario() {
   paso.value = 3
   await cargarDiagnosticos(idInt)
 }
+
+//FINALIZAR PREINTERNAMIENTO
+async function finalizarPreinternamientoActual() {
+  const idInt = String(segundoDetalleStore.detalle?.idInt || registroStore.idIntGenerado || '')
+  const idCtacte = String(store.detalle?.idCtacte || '')
+
+  const ok = await diagnosticoListadoStore.finalizarPreinternamiento(idInt, idCtacte)
+  if (ok) {
+    paso.value = 1
+    mostrarModalDiagnostico.value = false
+  }
+}
 </script>
 
 <template>
@@ -1203,6 +1215,8 @@ async function registrarPrimerFormulario() {
                     >
                       <button
                         type="button"
+                        @click="finalizarPreinternamientoActual"
+                        :disabled="diagnosticoListadoStore.loading"
                         class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
                       >
                         Finalizar preinternamiento
