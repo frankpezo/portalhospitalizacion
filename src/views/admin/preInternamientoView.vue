@@ -45,6 +45,7 @@ async function buscarPorPaciente() {
     store.detalle
   ) {
     paso.value = 2
+    aplicarPaso2DesdeBusqueda()
   }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
@@ -55,6 +56,7 @@ async function buscarPorCuenta() {
   // Si encuentra detalle, pasar a paso 2
   if (store.detalle) {
     paso.value = 2
+    aplicarPaso2DesdeBusqueda()
   }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
 }
@@ -74,8 +76,52 @@ async function seleccionarPaciente(paciente) {
   }
   if (store.detalle) {
     paso.value = 2
+    aplicarPaso2DesdeBusqueda()
   }
   console.log('Detalle después de buscar por cuenta:', store.detalle)
+}
+
+function aplicarPaso2DesdeBusqueda() {
+  const detalle = store.detalle || {}
+
+  tipoInternamiento.value = String(detalle.tipoInt || '')
+  paquete.value = String(detalle.paquetePreinternamiento || '')
+  sucursal.value = String(detalle.sucursal || '')
+  liquidador.value = String(detalle.idLiqUser || '')
+
+  const especialidadEncontrada = especialidadStore.especialidades.find(
+    (e) => String(e.idEspecialidad) === String(detalle.idEspecialidad || ''),
+  )
+
+  if (especialidadEncontrada) {
+    especialidadStore.especialidadSelected = especialidadEncontrada
+    especialidadInput.value = especialidadEncontrada.nombre || ''
+  } else {
+    especialidadStore.especialidadSelected = detalle.idEspecialidad
+      ? { idEspecialidad: detalle.idEspecialidad, nombre: '' }
+      : null
+    especialidadInput.value = ''
+  }
+
+  const medicoEncontrado = medicoStore.medicos.find(
+    (m) => String(m.idPersonal) === String(detalle.idMedico || ''),
+  )
+
+  if (medicoEncontrado) {
+    medicoStore.medicoSelected = medicoEncontrado
+    medicoInput.value = medicoEncontrado.nombre || ''
+  } else {
+    medicoStore.medicoSelected = detalle.idMedico
+      ? { idPersonal: detalle.idMedico, nombre: '' }
+      : null
+    medicoInput.value = ''
+  }
+
+  formResponsable.value = {
+    nombre: detalle.responsableNombre || detalle.titular || '',
+    direc: detalle.responsableDirec || '',
+    fono: detalle.responsableFono || '',
+  }
 }
 
 const filteredPacientes = computed(() => {
@@ -254,7 +300,7 @@ function normalizarFechaInput(fecha) {
 watch(
   () => store.detalle,
   (detalle) => {
-    if (detalle?.titular) {
+    if (detalle?.titular && !formResponsable.value.nombre) {
       formResponsable.value.nombre = detalle.titular
     }
   },
