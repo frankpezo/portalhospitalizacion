@@ -1,8 +1,21 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
+
+const apiInternamientoStore = internamientoStore()
+const { internamientos, loading } = storeToRefs(apiInternamientoStore)
+
+onMounted(async () => {
+  if (internamientos.value.length === 0) {
+    await apiInternamientoStore.loadPreintPendientes()
+  }
+})
+
+//Mostrar PREINTERNAMIENTOS PENDIENTES
 </script>
 
 <template>
@@ -187,10 +200,29 @@ const activeSearchTab = ref('paciente')
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
+                  <tr v-if="loading">
+                    <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                      Cargando preinternamientos pendientes...
+                    </td>
+                  </tr>
+                  <tr v-else-if="internamientos.length === 0">
                     <td colspan="7" class="px-4 py-8 text-center text-slate-500">
                       Sin resultados por mostrar
                     </td>
+                  </tr>
+                  <tr
+                    v-else
+                    v-for="(item, index) in internamientos"
+                    :key="item.idInt || index"
+                    class="border-t border-slate-200 hover:bg-slate-50 transition-colors"
+                  >
+                    <td class="px-4 py-3">{{ index + 1 }}</td>
+                    <td class="px-4 py-3">{{ item.ctacte }}</td>
+                    <td class="px-4 py-3">{{ item.paciente }}</td>
+                    <td class="px-4 py-3">{{ item.medico }}</td>
+                    <td class="px-4 py-3">{{ item.especialidad }}</td>
+                    <td class="px-4 py-3">{{ item.fechaPreIntCia }}</td>
+                    <td class="px-4 py-3">{{ item.login }}</td>
                   </tr>
                 </tbody>
               </table>
