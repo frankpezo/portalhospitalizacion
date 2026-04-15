@@ -183,30 +183,59 @@ onMounted(async () => {
         </div>
 
         <div v-else class="px-4 py-8 sm:px-8 sm:py-10 bg-white">
+          <!-- Paso 1: Seleccionar preinternamiento -->
           <div class="bg-slate-50/60 rounded-2xl p-6 sm:p-8 shadow-sm">
-            <h2 class="text-base font-semibold text-slate-900 mb-4">Listado de preinternamiento</h2>
+            <div class="mb-5 flex items-center gap-3">
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1f6f74] shadow-sm"
+              >
+                <span
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-[#1f6f74] ring-1 ring-slate-200"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 7h10M8 12h10M8 17h10M4 7h.01M4 12h.01M4 17h.01"
+                    />
+                  </svg>
+                </span>
+                Paso 1: Seleccionar preinternamiento
+              </span>
+            </div>
+            <br />
+
+            <h2 class="mb-4 text-lg font-bold text-slate-900">Listado de preinternamiento</h2>
 
             <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
               <table class="min-w-full text-sm text-left text-slate-700">
                 <thead class="bg-slate-100 text-slate-700">
                   <tr>
-                    <th class="px-4 py-3 font-semibold">#</th>
-                    <th class="px-4 py-3 font-semibold">CtaCte</th>
-                    <th class="px-4 py-3 font-semibold">Paciente</th>
-                    <th class="px-4 py-3 font-semibold">Médico</th>
-                    <th class="px-4 py-3 font-semibold">Especialidad</th>
-                    <th class="px-4 py-3 font-semibold">Fecha Pre Int/Cia</th>
-                    <th class="px-4 py-3 font-semibold">Login</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">#</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">CtaCte</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">Paciente</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">Médico</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">Especialidad</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">Fecha Pre Int/Cia</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900">Login</th>
+                    <th class="px-4 py-3 font-extrabold text-slate-900 text-center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-if="loading">
-                    <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                    <td colspan="8" class="px-4 py-8 text-center text-slate-500">
                       Cargando preinternamientos pendientes...
                     </td>
                   </tr>
                   <tr v-else-if="internamientos.length === 0">
-                    <td colspan="7" class="px-4 py-8 text-center text-slate-500">
+                    <td colspan="8" class="px-4 py-8 text-center text-slate-500">
                       Sin resultados por mostrar
                     </td>
                   </tr>
@@ -217,15 +246,364 @@ onMounted(async () => {
                     class="border-t border-slate-200 hover:bg-slate-50 transition-colors"
                   >
                     <td class="px-4 py-3">{{ index + 1 }}</td>
-                    <td class="px-4 py-3">{{ item.ctacte }}</td>
+                    <td class="px-4 py-3 font-black text-[#1f6f74]">{{ item.ctacte }}</td>
                     <td class="px-4 py-3">{{ item.paciente }}</td>
                     <td class="px-4 py-3">{{ item.medico }}</td>
                     <td class="px-4 py-3">{{ item.especialidad }}</td>
                     <td class="px-4 py-3">{{ item.fechaPreIntCia }}</td>
                     <td class="px-4 py-3">{{ item.login }}</td>
+                    <td class="px-4 py-3 text-center">
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-xs font-semibold text-sky-600 shadow-sm transition hover:bg-sky-50 hover:text-sky-700 hover:shadow"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 21a9 9 0 100-18 9 9 0 000 18z"
+                          />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M10 8l4 4-4 4"
+                          />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M14 12H8"
+                          />
+                        </svg>
+                        Internar
+                      </button>
+                    </td>
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- Paso 2: Detalles del preinternamiento seleccionado -->
+
+          <div class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-slate-200 bg-slate-50/80 px-5 sm:px-6 py-3">
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1f6f74] shadow-sm"
+              >
+                <span
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-[#1f6f74] ring-1 ring-slate-200"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"
+                    />
+                  </svg>
+                </span>
+                Paso 2: Registro de internamiento
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 lg:p-8 space-y-8">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
+                  Detalles de la cuenta
+                </h3>
+                <div
+                  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 sm:p-6"
+                >
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="2" y="7" width="20" height="10" rx="2" />
+                        <path d="M2 10h20" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">CtaCte:</span>
+                    <span class="font-bold text-[#1f6f74]">800-00008</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Fecha Inicio:</span>
+                    <span class="font-bold text-[#1f6f74]">01/04/2026</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 8-4 8-4s8 0 8 4" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Paciente:</span>
+                    <span class="font-bold text-[#1f6f74]">PRUEBA 3</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                        <circle cx="12" cy="10" r="3" />
+                        <path d="M6 18c0-2 4-3 6-3s6 1 6 3" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Titular:</span>
+                    <span class="font-bold text-[#1f6f74]">HOMERO SIMPSON</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="3" y="7" width="18" height="13" rx="2" />
+                        <path d="M16 3v4M8 3v4M3 10h18" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Compañía:</span>
+                    <span class="font-bold text-[#1f6f74]">PUBLICO</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M9 9h6M9 15h6" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Empresa:</span>
+                    <span class="font-bold text-[#1f6f74]">-</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M8 12l2 2 4-4" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Plan:</span>
+                    <span class="font-bold text-[#1f6f74]">PUBLICO GENERAL</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Atención:</span>
+                    <span class="font-bold text-[#1f6f74]">HOSPITALARIO</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Código GGSS:</span>
+                    <span class="font-bold text-[#1f6f74]">-</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          d="M17 18a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2h10z"
+                        />
+                      </svg>
+                    </span>
+                    <span class="font-semibold">Límite:</span>
+                    <span class="font-bold text-[#1f6f74]">-</span>
+                  </div>
+                </div>
+              </div>
+
+              <br />
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-[#1f6f74] mb-5">
+                  Formulario de Internamiento
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
+                    <input
+                      type="text"
+                      value="MEDICINA GENERAL"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      readonly
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Médico</label>
+                    <input
+                      type="text"
+                      value="CAPCHA VEGA LUIS"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      readonly
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2"
+                      >Tipo Internamiento</label
+                    >
+                    <select
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    >
+                      <option>Tratamiento médico</option>
+                      <option>Quirúrgico</option>
+                      <option>Obstétrico</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
+                    <select
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    >
+                      <option>No</option>
+                      <option>Si</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Sede</label>
+                    <select
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    >
+                      <option>Principal</option>
+                      <option>Sede 2</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2"
+                      >Liquidador de CtaCte</label
+                    >
+                    <select
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    >
+                      <option>RIOS REATEGUI DE RIOS ROSARIO DEL CARMEN</option>
+                      <option>OTRO LIQUIDADOR</option>
+                    </select>
+                  </div>
+                </div>
+
+                <br />
+                <div class="mt-10">
+                  <h4 class="mb-4 font-bold text-slate-700">Datos del Responsable</h4>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Nombre</label>
+                      <input
+                        type="text"
+                        value="HOMERO SIMPSON"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        readonly
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Dirección</label>
+                      <input
+                        type="text"
+                        value="SAN JUAN"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        readonly
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Teléfono</label>
+                      <input
+                        type="text"
+                        value="12345689"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <br />
+                <div class="flex justify-end mt-12">
+                  <button
+                    type="button"
+                    class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                  >
+                    Seguir
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
