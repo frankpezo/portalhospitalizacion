@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { internamientoService } from '@/services/internamiento/internamientoservice'
+import { internamientoService } from '@/services/internamiento/internamiento.service'
 import { errorAlert } from '@/utils/alert'
 
 export const internamientoStore = defineStore('internamientos', {

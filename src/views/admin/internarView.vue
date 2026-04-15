@@ -1,7 +1,8 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { internamientoStore } from '@/stores/internamiento/internamiento.store'
+import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
 
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
@@ -15,7 +16,22 @@ onMounted(async () => {
   }
 })
 
-//Mostrar PREINTERNAMIENTOS PENDIENTES
+// Para mostrar detalle de la cuenta preinternamiento seleccionado
+const apiCuentaPreintStore = cuentaPreIntPendientesStore()
+function selectPreinternamiento(numeroCuenta) {
+  // Usar el número de cuenta directamente desde la tabla
+  apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
+}
+
+// Watch para depuración: muestra en consola el detalle de la cuenta cuando cambia
+watch(
+  () => apiCuentaPreintStore.detalleCuenta,
+  (nuevoDetalle) => {
+    if (nuevoDetalle) {
+      console.log('Detalle de cuenta cargado:', nuevoDetalle)
+    }
+  },
+)
 </script>
 
 <template>
@@ -254,6 +270,7 @@ onMounted(async () => {
                     <td class="px-4 py-3">{{ item.login }}</td>
                     <td class="px-4 py-3 text-center">
                       <button
+                        @click="selectPreinternamiento(item.ctacte)"
                         type="button"
                         class="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-xs font-semibold text-sky-600 shadow-sm transition hover:bg-sky-50 hover:text-sky-700 hover:shadow"
                       >
@@ -321,7 +338,7 @@ onMounted(async () => {
               </span>
             </div>
 
-            <div class="p-5 sm:p-6 lg:p-8 space-y-8">
+            <div v-if="apiCuentaPreintStore.detalleCuenta" class="p-5 sm:p-6 lg:p-8 space-y-8">
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
                   Detalles de la cuenta
@@ -343,7 +360,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">CtaCte:</span>
-                    <span class="font-bold text-[#1f6f74]">800-00008</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.numeroCuenta
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -359,7 +378,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Fecha Inicio:</span>
-                    <span class="font-bold text-[#1f6f74]">01/04/2026</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.fechaInicio
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -375,7 +396,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Paciente:</span>
-                    <span class="font-bold text-[#1f6f74]">PRUEBA 3</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.paciente
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -392,7 +415,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Titular:</span>
-                    <span class="font-bold text-[#1f6f74]">HOMERO SIMPSON</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.titular
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -408,7 +433,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Compañía:</span>
-                    <span class="font-bold text-[#1f6f74]">PUBLICO</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.compania
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -424,7 +451,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Empresa:</span>
-                    <span class="font-bold text-[#1f6f74]">-</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.empresa
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -440,7 +469,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Plan:</span>
-                    <span class="font-bold text-[#1f6f74]">PUBLICO GENERAL</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.plan
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -455,7 +486,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Atención:</span>
-                    <span class="font-bold text-[#1f6f74]">HOSPITALARIO</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.atencion
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -471,7 +504,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Código GGSS:</span>
-                    <span class="font-bold text-[#1f6f74]">-</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.codigoGGSS
+                    }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]">
@@ -488,7 +523,9 @@ onMounted(async () => {
                       </svg>
                     </span>
                     <span class="font-semibold">Límite:</span>
-                    <span class="font-bold text-[#1f6f74]">-</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.limite
+                    }}</span>
                   </div>
                 </div>
               </div>
