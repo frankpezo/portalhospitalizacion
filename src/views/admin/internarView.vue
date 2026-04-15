@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
+import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store'
 
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
@@ -16,11 +17,16 @@ onMounted(async () => {
   }
 })
 
-// Para mostrar detalle de la cuenta preinternamiento seleccionado
+// Para mostrar detalle de la cuenta preinternamiento seleccionado y el detalle responsable
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
-function selectPreinternamiento(numeroCuenta) {
+const apiResponsableStore = responsableHospitalizacionStore()
+
+function selectPreinternamiento(numeroCuenta, idInt) {
+  console.log('idInt recibido:', idInt)
   // Usar el número de cuenta directamente desde la tabla
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
+  // Cargar el detalle del responsable de hospitalización usando el idInt
+  apiResponsableStore.loadResponsableHospitalizacion(idInt)
 }
 
 // Watch para depuración: muestra en consola el detalle de la cuenta cuando cambia
@@ -31,6 +37,21 @@ watch(
       console.log('Detalle de cuenta cargado:', nuevoDetalle)
     }
   },
+)
+
+// Watch para depuración: muestra en consola el detalle del responsable cuando cambia
+const nombreResponsable = ref('')
+const direccionResponsable = ref('')
+const telefonoResponsable = ref('')
+
+watch(
+  () => apiResponsableStore.responsable,
+  (nuevo) => {
+    nombreResponsable.value = nuevo?.nombre || ''
+    direccionResponsable.value = nuevo?.direccion || ''
+    telefonoResponsable.value = nuevo?.telefono || ''
+  },
+  { immediate: true },
 )
 </script>
 
@@ -270,7 +291,7 @@ watch(
                     <td class="px-4 py-3">{{ item.login }}</td>
                     <td class="px-4 py-3 text-center">
                       <button
-                        @click="selectPreinternamiento(item.ctacte)"
+                        @click="selectPreinternamiento(item.ctacte, item.idInt)"
                         type="button"
                         class="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-white px-3.5 py-2 text-xs font-semibold text-sky-600 shadow-sm transition hover:bg-sky-50 hover:text-sky-700 hover:shadow"
                       >
@@ -542,7 +563,6 @@ watch(
                       type="text"
                       value="MEDICINA GENERAL"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      readonly
                     />
                   </div>
                   <div>
@@ -551,7 +571,6 @@ watch(
                       type="text"
                       value="CAPCHA VEGA LUIS"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      readonly
                     />
                   </div>
                   <div>
@@ -600,32 +619,30 @@ watch(
                 <br />
                 <div class="mt-10">
                   <h4 class="mb-4 font-bold text-slate-700">Datos del Responsable</h4>
+                  <br />
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Nombre</label>
                       <input
                         type="text"
-                        value="HOMERO SIMPSON"
+                        v-model="nombreResponsable"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                        readonly
                       />
                     </div>
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Dirección</label>
                       <input
                         type="text"
-                        value="SAN JUAN"
+                        v-model="direccionResponsable"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                        readonly
                       />
                     </div>
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Teléfono</label>
                       <input
                         type="text"
-                        value="12345689"
+                        v-model="telefonoResponsable"
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                        readonly
                       />
                     </div>
                   </div>
