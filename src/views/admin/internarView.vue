@@ -8,6 +8,7 @@ import { medicosStore } from '@/stores/medico.store'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
+import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
 
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
@@ -61,7 +62,6 @@ watch(
 const fechaInternamiento = ref('')
 const horaInternamiento = ref('')
 const nroHabitacion = ref('')
-const tipoHabitacion = ref('')
 const cama = ref('A')
 
 //LISTA MÉDICOS
@@ -164,6 +164,23 @@ watch(
   () => liquidador.value,
   (nuevovalor) => {
     console.log('Liquidador id_personal: ', nuevovalor)
+  },
+)
+
+//TIPO HABITACION
+const tipoHabitacionStore = tipohabitacionesStore()
+
+onMounted(() => {
+  if (tipoHabitacionStore.habitaciones.length === 0) {
+    tipoHabitacionStore.loadTipoHabitacion()
+  }
+})
+
+const habitacion = ref('')
+watch(
+  () => habitacion.value,
+  (nuevovalor) => {
+    console.log('Tipo habitación (idServicio): ', nuevovalor)
   },
 )
 </script>
@@ -829,13 +846,18 @@ watch(
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2">Tipo Habitación</label>
                     <select
-                      v-model="tipoHabitacion"
+                      v-model="habitacion"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
                     >
                       <option value="">Elija</option>
-                      <option value="Individual">Individual</option>
-                      <option value="Compartida">Compartida</option>
-                      <option value="Suite">Suite</option>
+                      <option
+                        v-for="h in tipoHabitacionStore.habitaciones"
+                        :key="h.idServicio"
+                        :value="h.idServicio"
+                      >
+                        {{ h.nombre }}
+                      </option>
                     </select>
                   </div>
                   <div>
