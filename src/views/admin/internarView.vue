@@ -1,9 +1,10 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
 import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store'
+import { medicosStore } from '@/stores/medico.store'
 
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
@@ -53,6 +54,38 @@ watch(
   },
   { immediate: true },
 )
+
+const fechaInternamiento = ref('')
+const horaInternamiento = ref('')
+const nroHabitacion = ref('')
+const tipoHabitacion = ref('')
+const cama = ref('A')
+
+//LISTA MÉDICOS
+const medicoStore = medicosStore()
+const medicoInput = ref('')
+const medicoDropdown = ref(false)
+
+const medicosFiltrados = computed(() =>
+  medicoInput.value
+    ? medicoStore.medicos.filter((m) =>
+        m.nombre.toLowerCase().includes(medicoInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+onMounted(() => {
+  if (medicoStore.medicos.length === 0) {
+    medicoStore.getMedico()
+  }
+})
+
+function seleccionarMedico(med) {
+  medicoInput.value = med.nombre
+  medicoStore.medicoSelected = med
+  medicoDropdown.value = false
+  console.log('Médico seleccionado:', med)
+}
 </script>
 
 <template>
@@ -567,11 +600,32 @@ watch(
                   </div>
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2">Médico</label>
-                    <input
-                      type="text"
-                      value="CAPCHA VEGA LUIS"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                    />
+                    <div class="relative">
+                      <input
+                        type="text"
+                        v-model="medicoInput"
+                        @focus="medicoDropdown = true"
+                        @input="medicoDropdown = true"
+                        @blur="() => setTimeout(() => (medicoDropdown = false), 150)"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        placeholder="Nombre del médico"
+                        autocomplete="off"
+                        required
+                      />
+                      <ul
+                        v-if="medicoDropdown && medicoInput && medicosFiltrados.length"
+                        class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                      >
+                        <li
+                          v-for="med in medicosFiltrados"
+                          :key="med.idPersonal"
+                          @mousedown.prevent="seleccionarMedico(med)"
+                          class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                        >
+                          {{ med.nombre }}
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2"
@@ -612,6 +666,60 @@ watch(
                     >
                       <option>RIOS REATEGUI DE RIOS ROSARIO DEL CARMEN</option>
                       <option>OTRO LIQUIDADOR</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2"
+                      >Fecha Internamiento</label
+                    >
+                    <input
+                      type="date"
+                      v-model="fechaInternamiento"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Hora</label>
+                    <div class="flex items-center gap-2">
+                      <input
+                        type="time"
+                        v-model="horaInternamiento"
+                        class="rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      />
+                      <span class="text-slate-500 text-sm">0-24 horas</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2"
+                      >Nro. Habitación (sala)</label
+                    >
+                    <input
+                      type="text"
+                      v-model="nroHabitacion"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Tipo Habitación</label>
+                    <select
+                      v-model="tipoHabitacion"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    >
+                      <option value="">Elija</option>
+                      <option value="Individual">Individual</option>
+                      <option value="Compartida">Compartida</option>
+                      <option value="Suite">Suite</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Cama</label>
+                    <select
+                      v-model="cama"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    >
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                      <option value="C">C</option>
                     </select>
                   </div>
                 </div>
