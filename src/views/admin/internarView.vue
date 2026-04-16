@@ -92,6 +92,17 @@ function selectPreinternamiento(numeroCuenta, idInt) {
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
   /* apiResponsableStore.loadResponsableHospitalizacion(idInt) */
   apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)
+  // Asignar fecha y hora actual
+  const now = new Date()
+  // Formato YYYY-MM-DD para input date
+  const yyyy = now.getFullYear()
+  const mm = String(now.getMonth() + 1).padStart(2, '0')
+  const dd = String(now.getDate()).padStart(2, '0')
+  fechaInternamiento.value = `${yyyy}-${mm}-${dd}`
+  // Formato HH:MM para input time
+  const hh = String(now.getHours()).padStart(2, '0')
+  const min = String(now.getMinutes()).padStart(2, '0')
+  horaInternamiento.value = `${hh}:${min}`
 }
 
 // Watchers
