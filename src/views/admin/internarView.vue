@@ -25,7 +25,6 @@ const apiResponsableStore = responsableHospitalizacionStore()
 const fechaInternamiento = ref('')
 const horaInternamiento = ref('')
 const nroHabitacion = ref('')
-const cama = ref('A')
 
 // Responsable
 const nombreResponsable = ref('')
@@ -71,6 +70,9 @@ const liquidador = ref('')
 // Tipo habitación
 const tipoHabitacionStore = tipohabitacionesStore()
 const habitacion = ref('')
+
+//cAMA
+const cama = ref('')
 
 // onMounted agrupado
 onMounted(() => {
@@ -155,6 +157,13 @@ watch(
   () => habitacion.value,
   (nuevovalor) => {
     console.log('Tipo habitación (idServicio): ', nuevovalor)
+  },
+)
+
+watch(
+  () => cama.value,
+  (nuevoValor) => {
+    console.log('Cama seleccionada:', nuevoValor)
   },
 )
 </script>
@@ -839,10 +848,11 @@ watch(
                     <select
                       v-model="cama"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
                     >
+                      <option value="">Elija habitación</option>
                       <option value="A">A</option>
                       <option value="B">B</option>
-                      <option value="C">C</option>
                     </select>
                   </div>
                 </div>
