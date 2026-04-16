@@ -5,6 +5,9 @@ import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
 import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store'
 import { medicosStore } from '@/stores/medico.store'
+import { especialidadesStore } from '@/stores/especialidad.store'
+import { sucursalesStore } from '@/stores/sucursal.store'
+import { liquidadoresStore } from '@/stores/liquidador.store'
 
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
@@ -86,6 +89,83 @@ function seleccionarMedico(med) {
   medicoDropdown.value = false
   console.log('Médico seleccionado:', med)
 }
+
+//LISTA ESPECIALIDADES
+const especialidadStore = especialidadesStore()
+const especialidadInput = ref('')
+const especialidadDropdown = ref(false)
+
+const especialidadesFiltradas = computed(() =>
+  especialidadInput.value
+    ? especialidadStore.especialidades.filter((e) =>
+        e.nombre.toLowerCase().includes(especialidadInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+onMounted(() => {
+  if (especialidadStore.especialidades.length === 0) {
+    especialidadStore.getEspecialidad()
+  }
+})
+
+function seleccionarEspecialidad(esp) {
+  especialidadInput.value = esp.nombre
+  especialidadStore.especialidadSelected = esp
+  especialidadDropdown.value = false
+
+  console.log('Especialidad seleccionada:', esp)
+}
+
+// VERIFICAR TIPO DE TRATAMIENTO Y PAQUETE
+const tipoInternamiento = ref('')
+const paquete = ref('')
+
+watch(
+  () => tipoInternamiento.value,
+  (nuevoValor) => {
+    console.log('Tipo Internamiento seleccionado:', nuevoValor)
+  },
+)
+
+watch(
+  () => paquete.value,
+  (nuevoValor) => {
+    console.log('Paquete seleccionado:', nuevoValor)
+  },
+)
+
+//SUCURSALES
+const sucursalStore = sucursalesStore()
+onMounted(() => {
+  if (sucursalStore.sucursales.length === 0) {
+    sucursalStore.getSucursal()
+  }
+})
+
+const sucursal = ref('')
+watch(
+  () => sucursal.value,
+  (nuevovalor) => {
+    console.log('Sucursal: ', nuevovalor)
+  },
+)
+
+//LIQUIDADORES
+const liquidadorStore = liquidadoresStore()
+onMounted(() => {
+  if (liquidadorStore.liquidadores.length === 0) {
+    liquidadorStore.getLiquidador()
+  }
+})
+
+const liquidador = ref('')
+watch(
+  () => liquidador.value,
+  (nuevovalor) => {
+    console.log('Liquidador id_personal: ', nuevovalor)
+  },
+)
 </script>
 
 <template>
@@ -592,11 +672,36 @@ function seleccionarMedico(med) {
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
-                    <input
-                      type="text"
-                      value="MEDICINA GENERAL"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                    />
+                    <div class="relative">
+                      <input
+                        type="text"
+                        v-model="especialidadInput"
+                        @focus="especialidadDropdown = true"
+                        @input="especialidadDropdown = true"
+                        @blur="() => setTimeout(() => (especialidadDropdown = false), 150)"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        placeholder="Ej: Medicina Interna"
+                        autocomplete="off"
+                        required
+                      />
+                      <ul
+                        v-if="
+                          especialidadDropdown &&
+                          especialidadInput &&
+                          especialidadesFiltradas.length
+                        "
+                        class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                      >
+                        <li
+                          v-for="esp in especialidadesFiltradas"
+                          :key="esp.idEspecialidad"
+                          @mousedown.prevent="seleccionarEspecialidad(esp)"
+                          class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                        >
+                          {{ esp.nombre }}
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2">Médico</label>
@@ -632,29 +737,43 @@ function seleccionarMedico(med) {
                       >Tipo Internamiento</label
                     >
                     <select
+                      v-model="tipoInternamiento"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
                     >
-                      <option>Tratamiento médico</option>
-                      <option>Quirúrgico</option>
-                      <option>Obstétrico</option>
+                      <option value="">Elija</option>
+                      <option :value="1">Tratamiento médico</option>
+                      <option :value="2">Quirúrgico</option>
+                      <option :value="3">Obstétrico</option>
                     </select>
                   </div>
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
                     <select
+                      v-model="paquete"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
                     >
-                      <option>No</option>
-                      <option>Si</option>
+                      <option value="">Elija</option>
+                      <option value="S">Si</option>
+                      <option value="N">No</option>
                     </select>
                   </div>
                   <div>
                     <label class="block text-slate-700 font-semibold mb-2">Sede</label>
                     <select
+                      v-model="sucursal"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
                     >
-                      <option>Principal</option>
-                      <option>Sede 2</option>
+                      <option value="">Elegir</option>
+                      <option
+                        v-for="s in sucursalStore.sucursales"
+                        :key="s.numero"
+                        :value="s.numero"
+                      >
+                        {{ s.nombre }}
+                      </option>
                     </select>
                   </div>
                   <div>
@@ -662,10 +781,18 @@ function seleccionarMedico(med) {
                       >Liquidador de CtaCte</label
                     >
                     <select
+                      v-model="liquidador"
                       class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
                     >
-                      <option>RIOS REATEGUI DE RIOS ROSARIO DEL CARMEN</option>
-                      <option>OTRO LIQUIDADOR</option>
+                      <option value="">Elegir</option>
+                      <option
+                        v-for="l in liquidadorStore.liquidadores"
+                        :key="l.idPersonal"
+                        :value="l.idPersonal"
+                      >
+                        {{ l.nombre }}
+                      </option>
                     </select>
                   </div>
                   <div>
