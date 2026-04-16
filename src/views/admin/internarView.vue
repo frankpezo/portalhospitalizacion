@@ -4,7 +4,8 @@ import { storeToRefs } from 'pinia'
 
 import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
-import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store'
+/* import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store' */
+import { segundoformulariodetalleStore } from '@/stores/preinternamiento/segundoformulariodetalle.store'
 import { medicosStore } from '@/stores/medico.store'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
@@ -19,7 +20,8 @@ const activeSearchTab = ref('paciente')
 const apiInternamientoStore = internamientoStore()
 const { internamientos, loading } = storeToRefs(apiInternamientoStore)
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
-const apiResponsableStore = responsableHospitalizacionStore()
+const apiFormularioDetalleStore = segundoformulariodetalleStore()
+/* const apiResponsableStore = responsableHospitalizacionStore() */
 
 // Datos formulario
 const fechaInternamiento = ref('')
@@ -88,7 +90,8 @@ onMounted(() => {
 function selectPreinternamiento(numeroCuenta, idInt) {
   console.log('idInt recibido:', idInt)
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
-  apiResponsableStore.loadResponsableHospitalizacion(idInt)
+  /* apiResponsableStore.loadResponsableHospitalizacion(idInt) */
+  apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)
 }
 
 // Watchers
@@ -97,11 +100,34 @@ watch(
   (nuevoDetalle) => {
     if (nuevoDetalle) {
       console.log('Detalle de cuenta cargado:', nuevoDetalle)
+      liquidador.value = nuevoDetalle.idLiqUser || ''
     }
   },
 )
 
 watch(
+  () => apiFormularioDetalleStore.detalle,
+  (nuevoDetalle) => {
+    if (nuevoDetalle) {
+      //FORMULARIO INTERNAMIENTO
+      especialidadInput.value = nuevoDetalle.especialidad || ''
+      medicoInput.value = nuevoDetalle.medico || ''
+      tipoInternamiento.value = nuevoDetalle.tipoInt || ''
+      paquete.value = nuevoDetalle.paquete || ''
+      sucursal.value = nuevoDetalle.sucursal || ''
+      //DATOS RESPONSABLE
+      nombreResponsable.value = nuevoDetalle.responsableNombre || ''
+      direccionResponsable.value = nuevoDetalle.responsableDirec || ''
+      telefonoResponsable.value = nuevoDetalle.responsableFono || ''
+    } else {
+      nombreResponsable.value = ''
+      direccionResponsable.value = ''
+      telefonoResponsable.value = ''
+    }
+  },
+)
+
+/* watch(
   () => apiResponsableStore.responsable,
   (nuevo) => {
     nombreResponsable.value = nuevo?.nombre || ''
@@ -109,7 +135,7 @@ watch(
     telefonoResponsable.value = nuevo?.telefono || ''
   },
   { immediate: true },
-)
+) */
 
 function seleccionarMedico(med) {
   medicoInput.value = med.nombre
@@ -665,6 +691,8 @@ watch(
               </div>
 
               <br />
+
+              <!-- Frormulario preinternamiento-->
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-[#1f6f74] mb-5">
                   Formulario de Internamiento
@@ -742,8 +770,8 @@ watch(
                       required
                     >
                       <option value="">Elija</option>
-                      <option :value="1">Tratamiento médico</option>
-                      <option :value="2">Quirúrgico</option>
+                      <option :value="1">Quirúrgico</option>
+                      <option :value="2">Tratamiento médico</option>
                       <option :value="3">Obstétrico</option>
                     </select>
                   </div>
