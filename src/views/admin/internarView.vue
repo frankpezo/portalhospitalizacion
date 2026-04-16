@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref, watch, computed } from 'vue'
 import { storeToRefs } from 'pinia'
+
 import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
 import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store'
@@ -10,31 +11,85 @@ import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
 
+// Vistas y pestañas
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
 
+// Stores principales
 const apiInternamientoStore = internamientoStore()
 const { internamientos, loading } = storeToRefs(apiInternamientoStore)
-
-onMounted(async () => {
-  if (internamientos.value.length === 0) {
-    await apiInternamientoStore.loadPreintPendientes()
-  }
-})
-
-// Para mostrar detalle de la cuenta preinternamiento seleccionado y el detalle responsable
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
 const apiResponsableStore = responsableHospitalizacionStore()
 
+// Datos formulario
+const fechaInternamiento = ref('')
+const horaInternamiento = ref('')
+const nroHabitacion = ref('')
+const cama = ref('A')
+
+// Responsable
+const nombreResponsable = ref('')
+const direccionResponsable = ref('')
+const telefonoResponsable = ref('')
+
+// Médicos
+const medicoStore = medicosStore()
+const medicoInput = ref('')
+const medicoDropdown = ref(false)
+const medicosFiltrados = computed(() =>
+  medicoInput.value
+    ? medicoStore.medicos.filter((m) =>
+        m.nombre.toLowerCase().includes(medicoInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+// Especialidades
+const especialidadStore = especialidadesStore()
+const especialidadInput = ref('')
+const especialidadDropdown = ref(false)
+const especialidadesFiltradas = computed(() =>
+  especialidadInput.value
+    ? especialidadStore.especialidades.filter((e) =>
+        e.nombre.toLowerCase().includes(especialidadInput.value.toLowerCase()),
+      )
+    : [],
+)
+
+// Tipo internamiento y paquete
+const tipoInternamiento = ref('')
+const paquete = ref('')
+
+// Sucursal
+const sucursalStore = sucursalesStore()
+const sucursal = ref('')
+
+// Liquidador
+const liquidadorStore = liquidadoresStore()
+const liquidador = ref('')
+
+// Tipo habitación
+const tipoHabitacionStore = tipohabitacionesStore()
+const habitacion = ref('')
+
+// onMounted agrupado
+onMounted(() => {
+  if (internamientos.value.length === 0) apiInternamientoStore.loadPreintPendientes()
+  if (medicoStore.medicos.length === 0) medicoStore.getMedico()
+  if (especialidadStore.especialidades.length === 0) especialidadStore.getEspecialidad()
+  if (sucursalStore.sucursales.length === 0) sucursalStore.getSucursal()
+  if (liquidadorStore.liquidadores.length === 0) liquidadorStore.getLiquidador()
+  if (tipoHabitacionStore.habitaciones.length === 0) tipoHabitacionStore.loadTipoHabitacion()
+})
+
+// Función para seleccionar preinternamiento
 function selectPreinternamiento(numeroCuenta, idInt) {
   console.log('idInt recibido:', idInt)
-  // Usar el número de cuenta directamente desde la tabla
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
-  // Cargar el detalle del responsable de hospitalización usando el idInt
   apiResponsableStore.loadResponsableHospitalizacion(idInt)
 }
 
-// Watch para depuración: muestra en consola el detalle de la cuenta cuando cambia
+// Watchers
 watch(
   () => apiCuentaPreintStore.detalleCuenta,
   (nuevoDetalle) => {
@@ -43,11 +98,6 @@ watch(
     }
   },
 )
-
-// Watch para depuración: muestra en consola el detalle del responsable cuando cambia
-const nombreResponsable = ref('')
-const direccionResponsable = ref('')
-const telefonoResponsable = ref('')
 
 watch(
   () => apiResponsableStore.responsable,
@@ -59,30 +109,6 @@ watch(
   { immediate: true },
 )
 
-const fechaInternamiento = ref('')
-const horaInternamiento = ref('')
-const nroHabitacion = ref('')
-const cama = ref('A')
-
-//LISTA MÉDICOS
-const medicoStore = medicosStore()
-const medicoInput = ref('')
-const medicoDropdown = ref(false)
-
-const medicosFiltrados = computed(() =>
-  medicoInput.value
-    ? medicoStore.medicos.filter((m) =>
-        m.nombre.toLowerCase().includes(medicoInput.value.toLowerCase()),
-      )
-    : [],
-)
-
-onMounted(() => {
-  if (medicoStore.medicos.length === 0) {
-    medicoStore.getMedico()
-  }
-})
-
 function seleccionarMedico(med) {
   medicoInput.value = med.nombre
   medicoStore.medicoSelected = med
@@ -90,36 +116,12 @@ function seleccionarMedico(med) {
   console.log('Médico seleccionado:', med)
 }
 
-//LISTA ESPECIALIDADES
-const especialidadStore = especialidadesStore()
-const especialidadInput = ref('')
-const especialidadDropdown = ref(false)
-
-const especialidadesFiltradas = computed(() =>
-  especialidadInput.value
-    ? especialidadStore.especialidades.filter((e) =>
-        e.nombre.toLowerCase().includes(especialidadInput.value.toLowerCase()),
-      )
-    : [],
-)
-
-onMounted(() => {
-  if (especialidadStore.especialidades.length === 0) {
-    especialidadStore.getEspecialidad()
-  }
-})
-
 function seleccionarEspecialidad(esp) {
   especialidadInput.value = esp.nombre
   especialidadStore.especialidadSelected = esp
   especialidadDropdown.value = false
-
   console.log('Especialidad seleccionada:', esp)
 }
-
-// VERIFICAR TIPO DE TRATAMIENTO Y PAQUETE
-const tipoInternamiento = ref('')
-const paquete = ref('')
 
 watch(
   () => tipoInternamiento.value,
@@ -135,15 +137,6 @@ watch(
   },
 )
 
-//SUCURSALES
-const sucursalStore = sucursalesStore()
-onMounted(() => {
-  if (sucursalStore.sucursales.length === 0) {
-    sucursalStore.getSucursal()
-  }
-})
-
-const sucursal = ref('')
 watch(
   () => sucursal.value,
   (nuevovalor) => {
@@ -151,15 +144,6 @@ watch(
   },
 )
 
-//LIQUIDADORES
-const liquidadorStore = liquidadoresStore()
-onMounted(() => {
-  if (liquidadorStore.liquidadores.length === 0) {
-    liquidadorStore.getLiquidador()
-  }
-})
-
-const liquidador = ref('')
 watch(
   () => liquidador.value,
   (nuevovalor) => {
@@ -167,16 +151,6 @@ watch(
   },
 )
 
-//TIPO HABITACION
-const tipoHabitacionStore = tipohabitacionesStore()
-
-onMounted(() => {
-  if (tipoHabitacionStore.habitaciones.length === 0) {
-    tipoHabitacionStore.loadTipoHabitacion()
-  }
-})
-
-const habitacion = ref('')
 watch(
   () => habitacion.value,
   (nuevovalor) => {
