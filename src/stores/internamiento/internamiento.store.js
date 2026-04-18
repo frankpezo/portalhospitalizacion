@@ -27,5 +27,46 @@ export const internamientoStore = defineStore('internamientos', {
         this.loading = false
       }
     },
+
+    //FORMULARIO INTERNAMIENTO PREVIO
+    async registrarHospIntHab(formData) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.postRegistrarHospIntHabApi(formData)
+
+        if (data.estado !== 'success') {
+          throw new Error(data.mensaje || 'No se puede registrar')
+        }
+        return data
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'Error al obtener preinternamientos pendientes'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async updateHospInt(formData) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.updateHospIntApi(formData)
+        return data
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'Error al obtener preinternamientos pendientes'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
   },
 })
