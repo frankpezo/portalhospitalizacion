@@ -11,6 +11,7 @@ import { especialidadesStore } from '@/stores/especialidad.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
+import { successAlert } from '@/utils/alert'
 
 // Vistas y pestañas
 const activeView = ref('preinternamiento')
@@ -103,6 +104,53 @@ function selectPreinternamiento(numeroCuenta, idInt) {
   const hh = String(now.getHours()).padStart(2, '0')
   const min = String(now.getMinutes()).padStart(2, '0')
   horaInternamiento.value = `${hh}:${min}`
+}
+
+const onSeguirClick = async () => {
+  //Actualizar formulario  internamiento previo
+  const formDataInternamiento = {
+    internamiento: {
+      idInt: apiFormularioDetalleStore.detalle?.idInt, // o el idInt seleccionado
+      idCtacte: apiCuentaPreintStore.detalleCuenta?.idCtacte,
+      idMedico: medicoStore.medicoSelected?.idPersonal,
+      idEspecialidad: especialidadStore.especialidadSelected?.idEspecialidad,
+      tipoInt: tipoInternamiento.value,
+      sucursal: sucursal.value,
+      paquete: paquete.value,
+      nroHab: nroHabitacion.value,
+      tipoHab: habitacion.value,
+      // otros campos si necesitas
+    },
+    responsable: {
+      idInt: apiFormularioDetalleStore.detalle?.idInt,
+      nombre: nombreResponsable.value,
+      direc: direccionResponsable.value,
+      fono: telefonoResponsable.value,
+    },
+    idLiqUser: liquidador.value,
+  }
+
+  const formDataHab = {
+    idIntHab: '',
+    idInt: apiFormularioDetalleStore.detalle?.idInt,
+    idCtacte: apiCuentaPreintStore.detalleCuenta?.idCtacte,
+    idServicio: habitacion.value,
+    fecha: fechaInternamiento.value, // formato yyyy-MM-dd
+    hora: horaInternamiento.value, // solo fecha, por restricción actual
+    estado: '1',
+    cama: cama.value,
+  }
+  console.log('formDataInternamiento:', formDataInternamiento)
+  console.log('formDataHab:', formDataHab)
+  try {
+    await Promise.all([
+      apiInternamientoStore.updateHospInt(formDataInternamiento),
+      apiInternamientoStore.registrarHospIntHab(formDataHab),
+    ])
+    successAlert('Se registró los primeros datos correctamente')
+  } catch (e) {
+    console.error('Error al registrar internamiento:', e)
+  }
 }
 
 // Watchers
@@ -708,235 +756,241 @@ watch(
                 <h3 class="text-lg sm:text-xl font-bold text-[#1f6f74] mb-5">
                   Formulario de Internamiento
                 </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
-                    <div class="relative">
+                <form class="space-y-6" @submit.prevent="onSeguirClick">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
+                      <div class="relative">
+                        <input
+                          type="text"
+                          v-model="especialidadInput"
+                          @focus="especialidadDropdown = true"
+                          @input="especialidadDropdown = true"
+                          @blur="() => setTimeout(() => (especialidadDropdown = false), 150)"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                          placeholder="Ej: Medicina Interna"
+                          autocomplete="off"
+                          required
+                        />
+                        <ul
+                          v-if="
+                            especialidadDropdown &&
+                            especialidadInput &&
+                            especialidadesFiltradas.length
+                          "
+                          class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                        >
+                          <li
+                            v-for="esp in especialidadesFiltradas"
+                            :key="esp.idEspecialidad"
+                            @mousedown.prevent="seleccionarEspecialidad(esp)"
+                            class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                          >
+                            {{ esp.nombre }}
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Médico</label>
+                      <div class="relative">
+                        <input
+                          type="text"
+                          v-model="medicoInput"
+                          @focus="medicoDropdown = true"
+                          @input="medicoDropdown = true"
+                          @blur="() => setTimeout(() => (medicoDropdown = false), 150)"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                          placeholder="Nombre del médico"
+                          autocomplete="off"
+                          required
+                        />
+                        <ul
+                          v-if="medicoDropdown && medicoInput && medicosFiltrados.length"
+                          class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                        >
+                          <li
+                            v-for="med in medicosFiltrados"
+                            :key="med.idPersonal"
+                            @mousedown.prevent="seleccionarMedico(med)"
+                            class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                          >
+                            {{ med.nombre }}
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2"
+                        >Tipo Internamiento</label
+                      >
+                      <select
+                        v-model="tipoInternamiento"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        required
+                      >
+                        <option value="">Elija</option>
+                        <option :value="1">Quirúrgico</option>
+                        <option :value="2">Tratamiento médico</option>
+                        <option :value="3">Obstétrico</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
+                      <select
+                        v-model="paquete"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        required
+                      >
+                        <option value="">Elija</option>
+                        <option value="S">Si</option>
+                        <option value="N">No</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Sede</label>
+                      <select
+                        v-model="sucursal"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        required
+                      >
+                        <option value="">Elegir</option>
+                        <option
+                          v-for="s in sucursalStore.sucursales"
+                          :key="s.numero"
+                          :value="s.numero"
+                        >
+                          {{ s.nombre }}
+                        </option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2"
+                        >Liquidador de CtaCte</label
+                      >
+                      <select
+                        v-model="liquidador"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        required
+                      >
+                        <option value="">Elegir</option>
+                        <option
+                          v-for="l in liquidadorStore.liquidadores"
+                          :key="l.idPersonal"
+                          :value="l.idPersonal"
+                        >
+                          {{ l.nombre }}
+                        </option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2"
+                        >Fecha Internamiento</label
+                      >
+                      <input
+                        type="date"
+                        v-model="fechaInternamiento"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Hora</label>
+                      <div class="flex items-center gap-2">
+                        <input
+                          type="time"
+                          v-model="horaInternamiento"
+                          class="rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                        />
+                        <span class="text-slate-500 text-sm">0-24 horas</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2"
+                        >Nro. Habitación (sala)</label
+                      >
                       <input
                         type="text"
-                        v-model="especialidadInput"
-                        @focus="especialidadDropdown = true"
-                        @input="especialidadDropdown = true"
-                        @blur="() => setTimeout(() => (especialidadDropdown = false), 150)"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                        placeholder="Ej: Medicina Interna"
-                        autocomplete="off"
+                        v-model="nroHabitacion"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Tipo Habitación</label>
+                      <select
+                        v-model="habitacion"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
                         required
-                      />
-                      <ul
-                        v-if="
-                          especialidadDropdown &&
-                          especialidadInput &&
-                          especialidadesFiltradas.length
-                        "
-                        class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
                       >
-                        <li
-                          v-for="esp in especialidadesFiltradas"
-                          :key="esp.idEspecialidad"
-                          @mousedown.prevent="seleccionarEspecialidad(esp)"
-                          class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                        <option value="">Elija</option>
+                        <option
+                          v-for="h in tipoHabitacionStore.habitaciones"
+                          :key="h.idServicio"
+                          :value="h.idServicio"
                         >
-                          {{ esp.nombre }}
-                        </li>
-                      </ul>
+                          {{ h.nombre }}
+                        </option>
+                      </select>
                     </div>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Médico</label>
-                    <div class="relative">
-                      <input
-                        type="text"
-                        v-model="medicoInput"
-                        @focus="medicoDropdown = true"
-                        @input="medicoDropdown = true"
-                        @blur="() => setTimeout(() => (medicoDropdown = false), 150)"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
-                        placeholder="Nombre del médico"
-                        autocomplete="off"
+                    <div>
+                      <label class="block text-slate-700 font-semibold mb-2">Cama</label>
+                      <select
+                        v-model="cama"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
                         required
-                      />
-                      <ul
-                        v-if="medicoDropdown && medicoInput && medicosFiltrados.length"
-                        class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
                       >
-                        <li
-                          v-for="med in medicosFiltrados"
-                          :key="med.idPersonal"
-                          @mousedown.prevent="seleccionarMedico(med)"
-                          class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
-                        >
-                          {{ med.nombre }}
-                        </li>
-                      </ul>
+                        <option value="">Elija habitación</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
                     </div>
                   </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2"
-                      >Tipo Internamiento</label
-                    >
-                    <select
-                      v-model="tipoInternamiento"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      required
-                    >
-                      <option value="">Elija</option>
-                      <option :value="1">Quirúrgico</option>
-                      <option :value="2">Tratamiento médico</option>
-                      <option :value="3">Obstétrico</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
-                    <select
-                      v-model="paquete"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      required
-                    >
-                      <option value="">Elija</option>
-                      <option value="S">Si</option>
-                      <option value="N">No</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Sede</label>
-                    <select
-                      v-model="sucursal"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      required
-                    >
-                      <option value="">Elegir</option>
-                      <option
-                        v-for="s in sucursalStore.sucursales"
-                        :key="s.numero"
-                        :value="s.numero"
-                      >
-                        {{ s.nombre }}
-                      </option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2"
-                      >Liquidador de CtaCte</label
-                    >
-                    <select
-                      v-model="liquidador"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      required
-                    >
-                      <option value="">Elegir</option>
-                      <option
-                        v-for="l in liquidadorStore.liquidadores"
-                        :key="l.idPersonal"
-                        :value="l.idPersonal"
-                      >
-                        {{ l.nombre }}
-                      </option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2"
-                      >Fecha Internamiento</label
-                    >
-                    <input
-                      type="date"
-                      v-model="fechaInternamiento"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Hora</label>
-                    <div class="flex items-center gap-2">
-                      <input
-                        type="time"
-                        v-model="horaInternamiento"
-                        class="rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      />
-                      <span class="text-slate-500 text-sm">0-24 horas</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2"
-                      >Nro. Habitación (sala)</label
-                    >
-                    <input
-                      type="text"
-                      v-model="nroHabitacion"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Tipo Habitación</label>
-                    <select
-                      v-model="habitacion"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      required
-                    >
-                      <option value="">Elija</option>
-                      <option
-                        v-for="h in tipoHabitacionStore.habitaciones"
-                        :key="h.idServicio"
-                        :value="h.idServicio"
-                      >
-                        {{ h.nombre }}
-                      </option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-slate-700 font-semibold mb-2">Cama</label>
-                    <select
-                      v-model="cama"
-                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      required
-                    >
-                      <option value="">Elija habitación</option>
-                      <option value="A">A</option>
-                      <option value="B">B</option>
-                    </select>
-                  </div>
-                </div>
 
-                <br />
-                <div class="mt-10">
-                  <h4 class="mb-4 font-bold text-slate-700">Datos del Responsable</h4>
                   <br />
-                  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div>
-                      <label class="block text-slate-700 font-semibold mb-2">Nombre</label>
-                      <input
-                        type="text"
-                        v-model="nombreResponsable"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      />
-                    </div>
-                    <div>
-                      <label class="block text-slate-700 font-semibold mb-2">Dirección</label>
-                      <input
-                        type="text"
-                        v-model="direccionResponsable"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      />
-                    </div>
-                    <div>
-                      <label class="block text-slate-700 font-semibold mb-2">Teléfono</label>
-                      <input
-                        type="text"
-                        v-model="telefonoResponsable"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
-                      />
+                  <div class="mt-10">
+                    <h4 class="mb-4 font-bold text-slate-700">Datos del Responsable</h4>
+                    <br />
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                      <div>
+                        <label class="block text-slate-700 font-semibold mb-2">Nombre</label>
+                        <input
+                          type="text"
+                          v-model="nombreResponsable"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-slate-700 font-semibold mb-2">Dirección</label>
+                        <input
+                          type="text"
+                          v-model="direccionResponsable"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-slate-700 font-semibold mb-2">Teléfono</label>
+                        <input
+                          type="text"
+                          v-model="telefonoResponsable"
+                          class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <br />
-                <div class="flex justify-end mt-12">
-                  <button
-                    type="button"
-                    class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
-                  >
-                    Seguir
-                  </button>
-                </div>
+                  <br />
+                  <div class="flex justify-end mt-12">
+                    <button
+                      type="submit"
+                      :disabled="apiInternamientoStore.loading"
+                      class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                    >
+                      Seguir
+                    </button>
+                  </div>
+                </form>
               </div>
             </div>
           </div>
