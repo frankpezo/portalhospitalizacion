@@ -174,6 +174,8 @@ watch(
       tipoInternamiento.value = nuevoDetalle.tipoInt || ''
       paquete.value = nuevoDetalle.paquete || ''
       sucursal.value = nuevoDetalle.sucursal || ''
+      nroHabitacion.value = nuevoDetalle.nroHab || ''
+      habitacion.value = nuevoDetalle.tipoHab || ''
       //DATOS RESPONSABLE
       nombreResponsable.value = nuevoDetalle.responsableNombre || ''
       direccionResponsable.value = nuevoDetalle.responsableDirec || ''
