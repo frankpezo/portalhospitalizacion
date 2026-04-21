@@ -1281,28 +1281,30 @@ watch(
                   <!-- Buscador: solo aparece si hay más de 5 diagnósticos -->
                   <div
                     v-if="diagnosticoListadoStore.preintdiagnosticos.length > 5"
-                    class="relative w-72"
+                    class="flex justify-end"
                   >
-                    <span
-                      class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        class="h-4 w-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
+                    <div class="relative w-72">
+                      <span
+                        class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"
                       >
-                        <circle cx="11" cy="11" r="7" stroke-width="2" />
-                        <path stroke-linecap="round" stroke-width="2" d="M17 17l3 3" />
-                      </svg>
-                    </span>
-                    <input
-                      v-model="diagBusqueda"
-                      type="text"
-                      placeholder="Buscar diagnóstico..."
-                      class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
-                    />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <circle cx="11" cy="11" r="7" stroke-width="2" />
+                          <path stroke-linecap="round" stroke-width="2" d="M17 17l3 3" />
+                        </svg>
+                      </span>
+                      <input
+                        v-model="diagBusqueda"
+                        type="text"
+                        placeholder="Buscar diagnóstico..."
+                        class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
+                      />
+                    </div>
                   </div>
                 </div>
 
