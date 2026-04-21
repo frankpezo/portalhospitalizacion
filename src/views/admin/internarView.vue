@@ -1,27 +1,39 @@
 <script setup>
 import { onMounted, ref, watch, computed } from 'vue'
 import { storeToRefs } from 'pinia'
+import { successAlert, errorAlert, confirmAlert } from '@/utils/alert'
 
 import { internamientoStore } from '@/stores/internamiento/internamiento.store'
 import { cuentaPreIntPendientesStore } from '@/stores/internamiento/cuenta.store'
-/* import { responsableHospitalizacionStore } from '@/stores/internamiento/responsableHospitalizacion.store' */
 import { segundoformulariodetalleStore } from '@/stores/preinternamiento/segundoformulariodetalle.store'
+import { verpreintdiagnosticoStore } from '@/stores/preinternamiento/verpreintdiagnostico.store'
 import { medicosStore } from '@/stores/medico.store'
 import { especialidadesStore } from '@/stores/especialidad.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
-import { successAlert } from '@/utils/alert'
 
 // Vistas y pestañas
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
+
+// Modal diagnóstico
+import IngresarDiagnosticoModal from '@/components/admin/IngresarDiagnosticoModal.vue'
+const mostrarModalDiagnostico = ref(false)
+
+function abrirModalDiagnostico() {
+  mostrarModalDiagnostico.value = true
+}
+function cerrarModalDiagnostico() {
+  mostrarModalDiagnostico.value = false
+}
 
 // Stores principales
 const apiInternamientoStore = internamientoStore()
 const { internamientos, loading } = storeToRefs(apiInternamientoStore)
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
 const apiFormularioDetalleStore = segundoformulariodetalleStore()
+const diagnosticoListadoStore = verpreintdiagnosticoStore()
 /* const apiResponsableStore = responsableHospitalizacionStore() */
 
 // Datos formulario
@@ -153,6 +165,32 @@ const onSeguirClick = async () => {
   }
 }
 
+async function cargarDiagnosticos(idInt) {
+  if (!idInt) return
+  await diagnosticoListadoStore.getpreintdiagnostico(idInt)
+}
+// ELIMIMAR DIAGNÓSTICO
+async function eliminarDiagnostico(diag) {
+  const idInt = String(diag?.idInt || apiFormularioDetalleStore.detalle?.idInt || '')
+  const idDiag = String(diag?.idDiag || '')
+
+  if (!idInt || !idDiag) {
+    errorAlert('Falta idInt o idDiag para eliminar')
+    return
+  }
+
+  const confirm = await confirmAlert(
+    'Eliminar diagnóstico',
+    '¿Seguro de eliminar este diagnóstico?',
+  )
+  if (!confirm.isConfirmed) return
+
+  const ok = await diagnosticoListadoStore.eliminarPreintDiagnostico(idInt, idDiag)
+  if (ok) {
+    await cargarDiagnosticos(idInt)
+  }
+}
+
 // Watchers
 watch(
   () => apiCuentaPreintStore.detalleCuenta,
@@ -166,7 +204,7 @@ watch(
 
 watch(
   () => apiFormularioDetalleStore.detalle,
-  (nuevoDetalle) => {
+  async (nuevoDetalle) => {
     if (nuevoDetalle) {
       //FORMULARIO INTERNAMIENTO
       especialidadInput.value = nuevoDetalle.especialidad || ''
@@ -180,10 +218,14 @@ watch(
       nombreResponsable.value = nuevoDetalle.responsableNombre || ''
       direccionResponsable.value = nuevoDetalle.responsableDirec || ''
       telefonoResponsable.value = nuevoDetalle.responsableFono || ''
+      // Cargar diagnósticos automáticamente al cambiar el detalle
+      await cargarDiagnosticos(nuevoDetalle.idInt)
     } else {
       nombreResponsable.value = ''
       direccionResponsable.value = ''
       telefonoResponsable.value = ''
+      // Limpiar diagnósticos si no hay detalle
+      diagnosticoListadoStore.preintdiagnosticos = []
     }
   },
 )
@@ -993,6 +1035,213 @@ watch(
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+          </div>
+
+          <br />
+          <!-- Paso 3: Confirmación de internamiento -->
+          <!-- Resumen y Diagnósticos (Diseño estático, igual a preinternamiento) -->
+          <div
+            class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
+          >
+            <div
+              class="bg-linear-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
+            >
+              <p class="text-lg text-slate-600 mt-1">
+                Confirmación internamiento y sección de diagnósticos
+              </p>
+            </div>
+            <div class="p-6 sm:p-8">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Internamiento</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">20/04/2026</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Especialidad</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
+                    {{ apiFormularioDetalleStore.detalle?.especialidad.trim() || '-' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Médico</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ apiFormularioDetalleStore.detalle?.medico.trim() || '-' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Tipo Hab.</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    Habitación Suite
+                  </p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Nro Hab.</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">00002</p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Cama</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">A</p>
+                </div>
+              </div>
+              <br />
+              <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200">
+                  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                    <div class="justify-self-start">
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-[#3F8F94] hover:text-[#2f6f73] hover:bg-[#f0f8f8] transition"
+                        disabled
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M15 19l-7-7 7-7"
+                          />
+                        </svg>
+                        Retroceder
+                      </button>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-800 text-center">Diagnósticos</h4>
+                    <div class="justify-self-end">
+                      <button
+                        type="button"
+                        @click="abrirModalDiagnostico"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-4 py-2 text-sm font-semibold text-white shadow-md ring-1 ring-[#3F8F94]/20 transition hover:bg-[#357c80] hover:shadow-lg"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M12 4v16m8-8H4" />
+                        </svg>
+                        Añadir
+                      </button>
+                    </div>
+                    <IngresarDiagnosticoModal
+                      v-if="mostrarModalDiagnostico"
+                      :initial-values="{
+                        idInt: apiFormularioDetalleStore.detalle?.idInt || '',
+                        idCtacte: apiCuentaPreintStore.detalleCuenta?.idCtacte || '',
+                        fechaInternamiento: apiFormularioDetalleStore.detalle?.fechaPre || '',
+                        especialidadNombre:
+                          apiFormularioDetalleStore.detalle?.especialidad || especialidadInput,
+                        especialidadId:
+                          especialidadStore.especialidadSelected?.idEspecialidad || '',
+                        medicoNombre: apiFormularioDetalleStore.detalle?.medico || medicoInput,
+                        medicoId:
+                          apiFormularioDetalleStore.detalle?.idMedico ||
+                          medicoStore.medicoSelected?.idPersonal ||
+                          '',
+                      }"
+                      @close="cerrarModalDiagnostico"
+                      @submit="
+                        async () => {
+                          await cargarDiagnosticos(apiFormularioDetalleStore.detalle?.idInt)
+                        }
+                      "
+                    />
+                  </div>
+                </div>
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Fecha
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Médico
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Especialidad
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Tipo
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Diagnóst.
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-center font-semibold">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="diag in diagnosticoListadoStore.preintdiagnosticos"
+                      :key="diag.idDiag"
+                      class="hover:bg-slate-50 transition"
+                    >
+                      <td class="px-4 py-3 border-b border-slate-200">{{ diag.fecha }}</td>
+                      <td class="px-4 py-3 border-b border-slate-200">{{ diag.medico }}</td>
+                      <td class="px-4 py-3 border-b border-slate-200">{{ diag.esp }}</td>
+                      <td class="px-4 py-3 border-b border-slate-200">{{ diag.tipo }}</td>
+                      <td class="px-4 py-3 border-b border-slate-200">{{ diag.cie10 }}</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          @click="eliminarDiagnostico(diag)"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                          :title="`Eliminar diagnóstico ${diag.idDiag}`"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr v-if="!diagnosticoListadoStore.preintdiagnosticos.length">
+                      <td colspan="6" class="px-4 py-12 text-center text-slate-500 bg-white">
+                        Aún no hay diagnósticos registrados.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div
+                  v-if="diagnosticoListadoStore.preintdiagnosticos.length"
+                  class="flex justify-center border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
+                >
+                  <button
+                    type="button"
+                    :disabled="diagnosticoListadoStore.loading"
+                    class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
+                  >
+                    Finalizar internamiento
+                  </button>
+                </div>
               </div>
             </div>
           </div>
