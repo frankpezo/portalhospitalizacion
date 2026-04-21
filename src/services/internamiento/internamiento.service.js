@@ -6,6 +6,10 @@ export const internamientoService = {
     return api.get('/internamiento/preintpendientes')
   },
 
+  getDetalleInternamiento(idint) {
+    return api.get(`/detalleinterhabitacion/${idint}`)
+  },
+
   //FORMULARIO INTERNAMIENTO PREVIO
   postRegistrarHospIntHabApi(formData) {
     return api.post('/registrarhospinthab', formData)

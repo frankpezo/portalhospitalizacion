@@ -105,13 +105,16 @@ function selectPreinternamiento(numeroCuenta, idInt) {
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
   /* apiResponsableStore.loadResponsableHospitalizacion(idInt) */
   apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)
+  apiInternamientoStore.loadDetalleInternamiento(idInt)
+
   // Asignar fecha y hora actual
   const now = new Date()
-  // Formato YYYY-MM-DD para input date
+
   const yyyy = now.getFullYear()
   const mm = String(now.getMonth() + 1).padStart(2, '0')
   const dd = String(now.getDate()).padStart(2, '0')
   fechaInternamiento.value = `${yyyy}-${mm}-${dd}`
+
   // Formato HH:MM para input time
   const hh = String(now.getHours()).padStart(2, '0')
   const min = String(now.getMinutes()).padStart(2, '0')
@@ -1054,9 +1057,14 @@ watch(
             </div>
             <div class="p-6 sm:p-8">
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
+                <div
+                  v-if="apiInternamientoStore.internamientoSelected"
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm"
+                >
                   <p class="text-xs uppercase tracking-wide text-slate-500">Internamiento</p>
-                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">20/04/2026</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
+                    {{ apiInternamientoStore.internamientoSelected.fechaDiagnostico || '-' }}
+                  </p>
                 </div>
                 <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
                   <p class="text-xs uppercase tracking-wide text-slate-500">Especialidad</p>
@@ -1073,24 +1081,31 @@ watch(
                   </p>
                 </div>
                 <div
+                  v-if="apiInternamientoStore.internamientoSelected"
                   class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
                 >
                   <p class="text-xs uppercase tracking-wide text-slate-500">Tipo Hab.</p>
                   <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
-                    Habitación Suite
+                    {{ apiInternamientoStore.internamientoSelected.tipoHabitacion || '-' }}
                   </p>
                 </div>
                 <div
+                  v-if="apiInternamientoStore.internamientoSelected"
                   class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
                 >
                   <p class="text-xs uppercase tracking-wide text-slate-500">Nro Hab.</p>
-                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">00002</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ apiInternamientoStore.internamientoSelected.nroHabitacion || '-' }}
+                  </p>
                 </div>
                 <div
+                  v-if="apiInternamientoStore.internamientoSelected"
                   class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
                 >
                   <p class="text-xs uppercase tracking-wide text-slate-500">Cama</p>
-                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">A</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ apiInternamientoStore.internamientoSelected.cama || '-' }}
+                  </p>
                 </div>
               </div>
               <br />

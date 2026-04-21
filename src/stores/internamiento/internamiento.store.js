@@ -68,5 +68,24 @@ export const internamientoStore = defineStore('internamientos', {
         this.loading = false
       }
     },
+
+    //DETALLE INTERNAMIENTO HABITACION
+    async loadDetalleInternamiento(id) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.getDetalleInternamiento(id)
+        this.internamientoSelected = data.data
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'Error al mostrar Detalles de hapitaión'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
   },
 })
