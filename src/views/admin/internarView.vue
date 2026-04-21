@@ -13,7 +13,14 @@ import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
 
-// Vistas y pestañas
+// Control de pasos
+const paso = ref(1) // 1: listado, 2: formulario, 3: diagnósticos/finalizar
+
+function retrocederPaso() {
+  if (paso.value > 1) paso.value--
+}
+
+// Vistas y pestañas (mantener si tienes más flujos)
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
 
@@ -103,22 +110,18 @@ onMounted(() => {
 function selectPreinternamiento(numeroCuenta, idInt) {
   console.log('idInt recibido:', idInt)
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
-  /* apiResponsableStore.loadResponsableHospitalizacion(idInt) */
   apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)
-  //apiInternamientoStore.loadDetalleInternamiento(idInt)
-
   // Asignar fecha y hora actual
   const now = new Date()
-
   const yyyy = now.getFullYear()
   const mm = String(now.getMonth() + 1).padStart(2, '0')
   const dd = String(now.getDate()).padStart(2, '0')
   fechaInternamiento.value = `${yyyy}-${mm}-${dd}`
-
-  // Formato HH:MM para input time
   const hh = String(now.getHours()).padStart(2, '0')
   const min = String(now.getMinutes()).padStart(2, '0')
   horaInternamiento.value = `${hh}:${min}`
+  // Ir al paso 2
+  paso.value = 2
 }
 
 const onSeguirClick = async () => {
@@ -163,7 +166,11 @@ const onSeguirClick = async () => {
       apiInternamientoStore.registrarHospIntHab(formDataHab),
       apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt),
     ])
+    // Forzar refresco de internamientoSelected
+    await apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt)
     successAlert('Se registró los primeros datos correctamente')
+    // Ir al paso 3
+    paso.value = 3
   } catch (e) {
     console.error('Error al registrar internamiento:', e)
   }
@@ -210,6 +217,8 @@ async function finalizarInternamiento() {
     apiCuentaPreintStore.detalleCuenta = null
     apiFormularioDetalleStore.detalle = null
     diagnosticoListadoStore.preintdiagnosticos = []
+    // Volver al paso 1
+    paso.value = 1
   } else {
     errorAlert('Error al finalizar internamiento')
   }
@@ -487,7 +496,7 @@ watch(
 
         <div v-else class="px-4 py-8 sm:px-8 sm:py-10 bg-white">
           <!-- Paso 1: Seleccionar preinternamiento -->
-          <div class="bg-slate-50/60 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div v-if="paso === 1" class="bg-slate-50/60 rounded-2xl p-6 sm:p-8 shadow-sm">
             <div class="mb-5 flex items-center gap-3">
               <span
                 class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1f6f74] shadow-sm"
@@ -598,8 +607,34 @@ watch(
           <br />
           <!-- Paso 2: Detalles del preinternamiento seleccionado -->
 
-          <div class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div class="border-b border-slate-200 bg-slate-50/80 px-5 sm:px-6 py-3">
+          <div
+            v-if="paso === 2"
+            class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+          >
+            <div
+              class="flex justify-between items-center px-5 sm:px-6 py-3 border-b border-slate-200 bg-slate-50/80"
+            >
+              <button
+                type="button"
+                @click="retrocederPaso"
+                class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-[#3F8F94] hover:text-[#2f6f73] hover:bg-[#f0f8f8] transition"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                Retroceder
+              </button>
               <span
                 class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1f6f74] shadow-sm"
               >
@@ -1067,6 +1102,7 @@ watch(
           <!-- Paso 3: Confirmación de internamiento -->
           <!-- Resumen y Diagnósticos (Diseño estático, igual a preinternamiento) -->
           <div
+            v-if="paso === 3"
             class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
           >
             <div class="border-b border-slate-200 bg-slate-50/80 px-5 sm:px-6 py-3">
@@ -1161,8 +1197,8 @@ watch(
                     <div class="justify-self-start">
                       <button
                         type="button"
+                        @click="retrocederPaso"
                         class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-[#3F8F94] hover:text-[#2f6f73] hover:bg-[#f0f8f8] transition"
-                        disabled
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
