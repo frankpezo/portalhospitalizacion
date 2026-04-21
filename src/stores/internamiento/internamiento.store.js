@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { internamientoService } from '@/services/internamiento/internamiento.service'
-import { errorAlert } from '@/utils/alert'
+import { successAlert, errorAlert } from '@/utils/alert'
 
 export const internamientoStore = defineStore('internamientos', {
   state: () => ({
@@ -83,6 +83,32 @@ export const internamientoStore = defineStore('internamientos', {
           e?.message ||
           'Error al mostrar Detalles de hapitaión'
         errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    //FINALIZAR INTERNAMIENTO
+    async finalizarInternamiento(idInt, idCtacte) {
+      this.loadPreintPendientes = true
+
+      try {
+        const payload = {
+          idInt: String(idInt || ''),
+          idCtacte: String(idCtacte || ''),
+        }
+
+        const { data } = await internamientoService.postFinalizarInternamientoApi(payload)
+
+        if (data.estado !== 'success') {
+          throw new Error(data.mensaje || 'No se pudo finalizar el internamiento')
+        }
+
+        successAlert(data.mensaje || 'Internamiento finalizado correctamente')
+        this.internamientos = []
+        this.internamientoSelected = null
+
+        return true
       } finally {
         this.loading = false
       }
