@@ -105,7 +105,7 @@ function selectPreinternamiento(numeroCuenta, idInt) {
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
   /* apiResponsableStore.loadResponsableHospitalizacion(idInt) */
   apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)
-  apiInternamientoStore.loadDetalleInternamiento(idInt)
+  //apiInternamientoStore.loadDetalleInternamiento(idInt)
 
   // Asignar fecha y hora actual
   const now = new Date()
@@ -152,7 +152,7 @@ const onSeguirClick = async () => {
     idServicio: habitacion.value,
     fecha: fechaInternamiento.value, // formato yyyy-MM-dd
     hora: horaInternamiento.value, // solo fecha, por restricción actual
-    estado: '1',
+    estado: 'T',
     cama: cama.value,
   }
   console.log('formDataInternamiento:', formDataInternamiento)
@@ -161,6 +161,7 @@ const onSeguirClick = async () => {
     await Promise.all([
       apiInternamientoStore.updateHospInt(formDataInternamiento),
       apiInternamientoStore.registrarHospIntHab(formDataHab),
+      apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt),
     ])
     successAlert('Se registró los primeros datos correctamente')
   } catch (e) {
@@ -191,6 +192,26 @@ async function eliminarDiagnostico(diag) {
   const ok = await diagnosticoListadoStore.eliminarPreintDiagnostico(idInt, idDiag)
   if (ok) {
     await cargarDiagnosticos(idInt)
+  }
+}
+
+//FINALIZAR INTERNAMIENTO
+async function finalizarInternamiento() {
+  const idInt = String(apiFormularioDetalleStore.detalle?.idInt || '')
+  const idCtacte = String(apiCuentaPreintStore.detalleCuenta?.idCtacte || '')
+
+  const ok = await apiInternamientoStore.finalizarInternamiento(idInt, idCtacte)
+
+  if (ok) {
+    successAlert('Internamiento finalizado correctamente')
+    // Recargar preinternamientos pendientes para actualizar la lista
+    await apiInternamientoStore.loadPreintPendientes()
+    // Limpiar detalles y formulario
+    apiCuentaPreintStore.detalleCuenta = null
+    apiFormularioDetalleStore.detalle = null
+    diagnosticoListadoStore.preintdiagnosticos = []
+  } else {
+    errorAlert('Error al finalizar internamiento')
   }
 }
 
@@ -574,7 +595,7 @@ watch(
               </table>
             </div>
           </div>
-
+          <br />
           <!-- Paso 2: Detalles del preinternamiento seleccionado -->
 
           <div class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -1048,6 +1069,31 @@ watch(
           <div
             class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
           >
+            <div class="border-b border-slate-200 bg-slate-50/80 px-5 sm:px-6 py-3">
+              <span
+                class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1f6f74] shadow-sm"
+              >
+                <span
+                  class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-[#1f6f74] ring-1 ring-slate-200"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"
+                    />
+                  </svg>
+                </span>
+                Paso 3: Finalizar registro de internamiento
+              </span>
+            </div>
             <div
               class="bg-linear-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
             >
@@ -1251,6 +1297,7 @@ watch(
                 >
                   <button
                     type="button"
+                    @click="finalizarInternamiento"
                     :disabled="diagnosticoListadoStore.loading"
                     class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
                   >

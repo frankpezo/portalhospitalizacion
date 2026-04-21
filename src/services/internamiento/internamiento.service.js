@@ -18,4 +18,9 @@ export const internamientoService = {
   updateHospIntApi(formData) {
     return api.put('/actualizarhospintcompleto', formData)
   },
+
+  //FINALIZAR INTERNAMIENTO
+  postFinalizarInternamientoApi(payload) {
+    return api.post(`/finalizarinternamiento`, payload)
+  },
 }
