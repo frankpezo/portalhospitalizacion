@@ -20,7 +20,7 @@ function retrocederPaso() {
   if (paso.value > 1) paso.value--
 }
 
-// Vistas y pestañas (mantener si tienes más flujos)
+// Vistas y pestañas
 const activeView = ref('preinternamiento')
 const activeSearchTab = ref('paciente')
 
@@ -41,7 +41,6 @@ const { internamientos, loading } = storeToRefs(apiInternamientoStore)
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
 const apiFormularioDetalleStore = segundoformulariodetalleStore()
 const diagnosticoListadoStore = verpreintdiagnosticoStore()
-/* const apiResponsableStore = responsableHospitalizacionStore() */
 
 // Datos formulario
 const fechaInternamiento = ref('')
@@ -93,8 +92,40 @@ const liquidador = ref('')
 const tipoHabitacionStore = tipohabitacionesStore()
 const habitacion = ref('')
 
-//cAMA
+// Cama
 const cama = ref('')
+
+// ── Búsqueda y paginación de diagnósticos ──────────────────────────────────
+const diagBusqueda = ref('')
+const diagPaginaActual = ref(1)
+const diagPorPagina = 5
+
+const diagFiltrados = computed(() => {
+  const q = diagBusqueda.value.toLowerCase().trim()
+  if (!q) return diagnosticoListadoStore.preintdiagnosticos
+  return diagnosticoListadoStore.preintdiagnosticos.filter(
+    (d) =>
+      d.medico?.toLowerCase().includes(q) ||
+      d.esp?.toLowerCase().includes(q) ||
+      d.tipo?.toLowerCase().includes(q) ||
+      d.cie10?.toLowerCase().includes(q) ||
+      d.fecha?.toLowerCase().includes(q),
+  )
+})
+
+const diagTotalPaginas = computed(() =>
+  Math.max(1, Math.ceil(diagFiltrados.value.length / diagPorPagina)),
+)
+
+const diagPaginados = computed(() => {
+  const inicio = (diagPaginaActual.value - 1) * diagPorPagina
+  return diagFiltrados.value.slice(inicio, inicio + diagPorPagina)
+})
+
+watch(diagBusqueda, () => {
+  diagPaginaActual.value = 1
+})
+// ───────────────────────────────────────────────────────────────────────────
 
 // onMounted agrupado
 onMounted(() => {
@@ -111,7 +142,6 @@ function selectPreinternamiento(numeroCuenta, idInt) {
   console.log('idInt recibido:', idInt)
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
   apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)
-  // Asignar fecha y hora actual
   const now = new Date()
   const yyyy = now.getFullYear()
   const mm = String(now.getMonth() + 1).padStart(2, '0')
@@ -120,15 +150,13 @@ function selectPreinternamiento(numeroCuenta, idInt) {
   const hh = String(now.getHours()).padStart(2, '0')
   const min = String(now.getMinutes()).padStart(2, '0')
   horaInternamiento.value = `${hh}:${min}`
-  // Ir al paso 2
   paso.value = 2
 }
 
 const onSeguirClick = async () => {
-  //Actualizar formulario  internamiento previo
   const formDataInternamiento = {
     internamiento: {
-      idInt: apiFormularioDetalleStore.detalle?.idInt, // o el idInt seleccionado
+      idInt: apiFormularioDetalleStore.detalle?.idInt,
       idCtacte: apiCuentaPreintStore.detalleCuenta?.idCtacte,
       idMedico: medicoStore.medicoSelected?.idPersonal,
       idEspecialidad: especialidadStore.especialidadSelected?.idEspecialidad,
@@ -137,7 +165,6 @@ const onSeguirClick = async () => {
       paquete: paquete.value,
       nroHab: nroHabitacion.value,
       tipoHab: habitacion.value,
-      // otros campos si necesitas
     },
     responsable: {
       idInt: apiFormularioDetalleStore.detalle?.idInt,
@@ -153,8 +180,8 @@ const onSeguirClick = async () => {
     idInt: apiFormularioDetalleStore.detalle?.idInt,
     idCtacte: apiCuentaPreintStore.detalleCuenta?.idCtacte,
     idServicio: habitacion.value,
-    fecha: fechaInternamiento.value, // formato yyyy-MM-dd
-    hora: horaInternamiento.value, // solo fecha, por restricción actual
+    fecha: fechaInternamiento.value,
+    hora: horaInternamiento.value,
     estado: 'T',
     cama: cama.value,
   }
@@ -166,10 +193,8 @@ const onSeguirClick = async () => {
       apiInternamientoStore.registrarHospIntHab(formDataHab),
       apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt),
     ])
-    // Forzar refresco de internamientoSelected
     await apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt)
     successAlert('Se registró los primeros datos correctamente')
-    // Ir al paso 3
     paso.value = 3
   } catch (e) {
     console.error('Error al registrar internamiento:', e)
@@ -180,7 +205,7 @@ async function cargarDiagnosticos(idInt) {
   if (!idInt) return
   await diagnosticoListadoStore.getpreintdiagnostico(idInt)
 }
-// ELIMIMAR DIAGNÓSTICO
+
 async function eliminarDiagnostico(diag) {
   const idInt = String(diag?.idInt || apiFormularioDetalleStore.detalle?.idInt || '')
   const idDiag = String(diag?.idDiag || '')
@@ -202,7 +227,6 @@ async function eliminarDiagnostico(diag) {
   }
 }
 
-//FINALIZAR INTERNAMIENTO
 async function finalizarInternamiento() {
   const idInt = String(apiFormularioDetalleStore.detalle?.idInt || '')
   const idCtacte = String(apiCuentaPreintStore.detalleCuenta?.idCtacte || '')
@@ -211,13 +235,10 @@ async function finalizarInternamiento() {
 
   if (ok) {
     successAlert('Internamiento finalizado correctamente')
-    // Recargar preinternamientos pendientes para actualizar la lista
     await apiInternamientoStore.loadPreintPendientes()
-    // Limpiar detalles y formulario
     apiCuentaPreintStore.detalleCuenta = null
     apiFormularioDetalleStore.detalle = null
     diagnosticoListadoStore.preintdiagnosticos = []
-    // Volver al paso 1
     paso.value = 1
   } else {
     errorAlert('Error al finalizar internamiento')
@@ -239,7 +260,6 @@ watch(
   () => apiFormularioDetalleStore.detalle,
   async (nuevoDetalle) => {
     if (nuevoDetalle) {
-      //FORMULARIO INTERNAMIENTO
       especialidadInput.value = nuevoDetalle.especialidad || ''
       medicoInput.value = nuevoDetalle.medico || ''
       tipoInternamiento.value = nuevoDetalle.tipoInt || ''
@@ -247,31 +267,18 @@ watch(
       sucursal.value = nuevoDetalle.sucursal || ''
       nroHabitacion.value = nuevoDetalle.nroHab || ''
       habitacion.value = nuevoDetalle.tipoHab || ''
-      //DATOS RESPONSABLE
       nombreResponsable.value = nuevoDetalle.responsableNombre || ''
       direccionResponsable.value = nuevoDetalle.responsableDirec || ''
       telefonoResponsable.value = nuevoDetalle.responsableFono || ''
-      // Cargar diagnósticos automáticamente al cambiar el detalle
       await cargarDiagnosticos(nuevoDetalle.idInt)
     } else {
       nombreResponsable.value = ''
       direccionResponsable.value = ''
       telefonoResponsable.value = ''
-      // Limpiar diagnósticos si no hay detalle
       diagnosticoListadoStore.preintdiagnosticos = []
     }
   },
 )
-
-/* watch(
-  () => apiResponsableStore.responsable,
-  (nuevo) => {
-    nombreResponsable.value = nuevo?.nombre || ''
-    direccionResponsable.value = nuevo?.direccion || ''
-    telefonoResponsable.value = nuevo?.telefono || ''
-  },
-  { immediate: true },
-) */
 
 function seleccionarMedico(med) {
   medicoInput.value = med.nombre
@@ -289,44 +296,27 @@ function seleccionarEspecialidad(esp) {
 
 watch(
   () => tipoInternamiento.value,
-  (nuevoValor) => {
-    console.log('Tipo Internamiento seleccionado:', nuevoValor)
-  },
+  (v) => console.log('Tipo Internamiento seleccionado:', v),
 )
-
 watch(
   () => paquete.value,
-  (nuevoValor) => {
-    console.log('Paquete seleccionado:', nuevoValor)
-  },
+  (v) => console.log('Paquete seleccionado:', v),
 )
-
 watch(
   () => sucursal.value,
-  (nuevovalor) => {
-    console.log('Sucursal: ', nuevovalor)
-  },
+  (v) => console.log('Sucursal: ', v),
 )
-
 watch(
   () => liquidador.value,
-  (nuevovalor) => {
-    console.log('Liquidador id_personal: ', nuevovalor)
-  },
+  (v) => console.log('Liquidador id_personal: ', v),
 )
-
 watch(
   () => habitacion.value,
-  (nuevovalor) => {
-    console.log('Tipo habitación (idServicio): ', nuevovalor)
-  },
+  (v) => console.log('Tipo habitación (idServicio): ', v),
 )
-
 watch(
   () => cama.value,
-  (nuevoValor) => {
-    console.log('Cama seleccionada:', nuevoValor)
-  },
+  (v) => console.log('Cama seleccionada:', v),
 )
 </script>
 
@@ -338,6 +328,7 @@ watch(
       <div
         class="rounded-3xl border border-slate-100 bg-white shadow-2xl p-0 overflow-hidden w-full transition-all duration-300"
       >
+        <!-- Header -->
         <div
           class="bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] px-8 py-10 flex flex-col gap-2 sm:gap-4 sm:flex-row sm:items-center sm:justify-between shadow-lg"
         >
@@ -347,6 +338,7 @@ watch(
           </div>
         </div>
 
+        <!-- Tabs principales -->
         <div class="flex flex-row items-center gap-3 px-8 pt-6 pb-0">
           <button
             type="button"
@@ -399,6 +391,7 @@ watch(
           </button>
         </div>
 
+        <!-- Vista: INTERNAMIENTO -->
         <div
           v-if="activeView === 'internamiento'"
           class="px-4 py-8 sm:px-8 sm:py-10 bg-white flex flex-col gap-6"
@@ -438,7 +431,6 @@ watch(
               <p class="text-sm leading-relaxed text-slate-500">
                 Puedes usar apellido paterno, materno o nombres.
               </p>
-
               <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
                 <input
                   type="text"
@@ -456,7 +448,6 @@ watch(
                   class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                 />
               </div>
-
               <div class="pt-2">
                 <button
                   type="button"
@@ -472,7 +463,6 @@ watch(
               <p class="text-sm leading-relaxed text-slate-500">
                 Ingresa el número de cuenta corriente.
               </p>
-
               <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:gap-5">
                 <div class="w-full max-w-xl">
                   <label class="mb-2 block text-sm font-medium text-slate-700">Cta Nro.</label>
@@ -482,7 +472,6 @@ watch(
                     class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                   />
                 </div>
-
                 <button
                   type="button"
                   class="inline-flex items-center justify-center rounded-xl bg-[#3F8F94] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#357f83]"
@@ -494,8 +483,9 @@ watch(
           </div>
         </div>
 
+        <!-- Vista: PREINTERNAMIENTOS -->
         <div v-else class="px-4 py-8 sm:px-8 sm:py-10 bg-white">
-          <!-- Paso 1: Seleccionar preinternamiento -->
+          <!-- ── PASO 1: Listado ── -->
           <div v-if="paso === 1" class="bg-slate-50/60 rounded-2xl p-6 sm:p-8 shadow-sm">
             <div class="mb-5 flex items-center gap-3">
               <span
@@ -523,9 +513,7 @@ watch(
               </span>
             </div>
             <br />
-
             <h2 class="mb-4 text-lg font-bold text-slate-900">Listado de preinternamiento</h2>
-
             <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
               <table class="min-w-full text-sm text-left text-slate-700">
                 <thead class="bg-slate-100 text-slate-700">
@@ -604,9 +592,10 @@ watch(
               </table>
             </div>
           </div>
-          <br />
-          <!-- Paso 2: Detalles del preinternamiento seleccionado -->
 
+          <br />
+
+          <!-- ── PASO 2: Formulario ── -->
           <div
             v-if="paso === 2"
             class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
@@ -661,6 +650,7 @@ watch(
             </div>
 
             <div v-if="apiCuentaPreintStore.detalleCuenta" class="p-5 sm:p-6 lg:p-8 space-y-8">
+              <!-- Detalles de la cuenta -->
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
                   Detalles de la cuenta
@@ -854,13 +844,14 @@ watch(
 
               <br />
 
-              <!-- Frormulario preinternamiento-->
+              <!-- Formulario de internamiento -->
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-[#1f6f74] mb-5">
                   Formulario de Internamiento
                 </h3>
                 <form class="space-y-6" @submit.prevent="onSeguirClick">
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Especialidad -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
                       <div class="relative">
@@ -894,6 +885,7 @@ watch(
                         </ul>
                       </div>
                     </div>
+                    <!-- Médico -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Médico</label>
                       <div class="relative">
@@ -923,6 +915,7 @@ watch(
                         </ul>
                       </div>
                     </div>
+                    <!-- Tipo Internamiento -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2"
                         >Tipo Internamiento</label
@@ -938,6 +931,7 @@ watch(
                         <option :value="3">Obstétrico</option>
                       </select>
                     </div>
+                    <!-- Paquete -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
                       <select
@@ -950,6 +944,7 @@ watch(
                         <option value="N">No</option>
                       </select>
                     </div>
+                    <!-- Sede -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Sede</label>
                       <select
@@ -967,6 +962,7 @@ watch(
                         </option>
                       </select>
                     </div>
+                    <!-- Liquidador -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2"
                         >Liquidador de CtaCte</label
@@ -986,6 +982,7 @@ watch(
                         </option>
                       </select>
                     </div>
+                    <!-- Fecha -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2"
                         >Fecha Internamiento</label
@@ -996,6 +993,7 @@ watch(
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
                       />
                     </div>
+                    <!-- Hora -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Hora</label>
                       <div class="flex items-center gap-2">
@@ -1007,6 +1005,7 @@ watch(
                         <span class="text-slate-500 text-sm">0-24 horas</span>
                       </div>
                     </div>
+                    <!-- Nro Habitación -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2"
                         >Nro. Habitación (sala)</label
@@ -1017,6 +1016,7 @@ watch(
                         class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
                       />
                     </div>
+                    <!-- Tipo Habitación -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Tipo Habitación</label>
                       <select
@@ -1034,6 +1034,7 @@ watch(
                         </option>
                       </select>
                     </div>
+                    <!-- Cama -->
                     <div>
                       <label class="block text-slate-700 font-semibold mb-2">Cama</label>
                       <select
@@ -1049,6 +1050,8 @@ watch(
                   </div>
 
                   <br />
+
+                  <!-- Datos del Responsable -->
                   <div class="mt-10">
                     <h4 class="mb-4 font-bold text-slate-700">Datos del Responsable</h4>
                     <br />
@@ -1099,12 +1102,13 @@ watch(
           </div>
 
           <br />
-          <!-- Paso 3: Confirmación de internamiento -->
-          <!-- Resumen y Diagnósticos (Diseño estático, igual a preinternamiento) -->
+
+          <!-- ── PASO 3: Diagnósticos y finalizar ── -->
           <div
             v-if="paso === 3"
             class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
           >
+            <!-- Badge paso 3 -->
             <div class="border-b border-slate-200 bg-slate-50/80 px-5 sm:px-6 py-3">
               <span
                 class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#1f6f74] shadow-sm"
@@ -1130,6 +1134,7 @@ watch(
                 Paso 3: Finalizar registro de internamiento
               </span>
             </div>
+
             <div
               class="bg-linear-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
             >
@@ -1137,7 +1142,9 @@ watch(
                 Confirmación internamiento y sección de diagnósticos
               </p>
             </div>
+
             <div class="p-6 sm:p-8">
+              <!-- Resumen -->
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
                 <div
                   v-if="apiInternamientoStore.internamientoSelected"
@@ -1190,9 +1197,14 @@ watch(
                   </p>
                 </div>
               </div>
+
               <br />
+
+              <!-- ── Tabla de Diagnósticos con buscador + paginación ── -->
               <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200">
+                <!-- Header de la sección -->
+                <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200 space-y-3">
+                  <!-- Fila: retroceder / título / añadir -->
                   <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                     <div class="justify-self-start">
                       <button
@@ -1217,7 +1229,9 @@ watch(
                         Retroceder
                       </button>
                     </div>
+
                     <h4 class="text-base font-bold text-slate-800 text-center">Diagnósticos</h4>
+
                     <div class="justify-self-end">
                       <button
                         type="button"
@@ -1236,6 +1250,8 @@ watch(
                         Añadir
                       </button>
                     </div>
+
+                    <!-- Modal -->
                     <IngresarDiagnosticoModal
                       v-if="mostrarModalDiagnostico"
                       :initial-values="{
@@ -1260,7 +1276,37 @@ watch(
                       "
                     />
                   </div>
+
+                  <br />
+                  <!-- Buscador: solo aparece si hay más de 5 diagnósticos -->
+                  <div
+                    v-if="diagnosticoListadoStore.preintdiagnosticos.length > 5"
+                    class="relative w-72"
+                  >
+                    <span
+                      class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="11" cy="11" r="7" stroke-width="2" />
+                        <path stroke-linecap="round" stroke-width="2" d="M17 17l3 3" />
+                      </svg>
+                    </span>
+                    <input
+                      v-model="diagBusqueda"
+                      type="text"
+                      placeholder="Buscar diagnóstico..."
+                      class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
+                    />
+                  </div>
                 </div>
+
+                <!-- Tabla -->
                 <table class="w-full text-sm">
                   <thead class="bg-slate-50 text-slate-700">
                     <tr>
@@ -1285,8 +1331,37 @@ watch(
                     </tr>
                   </thead>
                   <tbody>
+                    <!-- Sin resultados de búsqueda -->
+                    <tr v-if="diagBusqueda && diagFiltrados.length === 0">
+                      <td colspan="6" class="px-4 py-10 text-center text-slate-400 bg-white">
+                        <div class="flex flex-col items-center gap-2">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-8 w-8 text-slate-300"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <circle cx="11" cy="11" r="7" stroke-width="1.5" />
+                            <path stroke-linecap="round" stroke-width="1.5" d="M17 17l3 3" />
+                          </svg>
+                          <span class="text-sm">
+                            No se encontraron diagnósticos para "<strong>{{ diagBusqueda }}</strong
+                            >"
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                    <!-- Sin diagnósticos en absoluto -->
+                    <tr v-else-if="!diagnosticoListadoStore.preintdiagnosticos.length">
+                      <td colspan="6" class="px-4 py-12 text-center text-slate-500 bg-white">
+                        Aún no hay diagnósticos registrados.
+                      </td>
+                    </tr>
+                    <!-- Filas paginadas -->
                     <tr
-                      v-for="diag in diagnosticoListadoStore.preintdiagnosticos"
+                      v-else
+                      v-for="diag in diagPaginados"
                       :key="diag.idDiag"
                       class="hover:bg-slate-50 transition"
                     >
@@ -1320,17 +1395,92 @@ watch(
                         </button>
                       </td>
                     </tr>
-                    <tr v-if="!diagnosticoListadoStore.preintdiagnosticos.length">
-                      <td colspan="6" class="px-4 py-12 text-center text-slate-500 bg-white">
-                        Aún no hay diagnósticos registrados.
-                      </td>
-                    </tr>
                   </tbody>
                 </table>
+
+                <!-- Footer: paginación + botón finalizar -->
                 <div
                   v-if="diagnosticoListadoStore.preintdiagnosticos.length"
-                  class="flex justify-center border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
+                  class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
                 >
+                  <!-- Paginación (solo si hay más de 5) -->
+                  <div
+                    v-if="diagnosticoListadoStore.preintdiagnosticos.length > 5"
+                    class="flex items-center gap-1"
+                  >
+                    <!-- Botón anterior -->
+                    <button
+                      type="button"
+                      @click="diagPaginaActual > 1 && diagPaginaActual--"
+                      :disabled="diagPaginaActual === 1"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 19l-7-7 7-7"
+                        />
+                      </svg>
+                    </button>
+
+                    <!-- Números de página -->
+                    <button
+                      v-for="p in diagTotalPaginas"
+                      :key="p"
+                      type="button"
+                      @click="diagPaginaActual = p"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold transition"
+                      :class="
+                        diagPaginaActual === p
+                          ? 'bg-[#3F8F94] border-[#3F8F94] text-white shadow'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-[#3F8F94] hover:text-[#3F8F94]'
+                      "
+                    >
+                      {{ p }}
+                    </button>
+
+                    <!-- Botón siguiente -->
+                    <button
+                      type="button"
+                      @click="diagPaginaActual < diagTotalPaginas && diagPaginaActual++"
+                      :disabled="diagPaginaActual === diagTotalPaginas"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </button>
+
+                    <!-- Contador -->
+                    <span class="ml-2 text-xs text-slate-400">
+                      {{ (diagPaginaActual - 1) * diagPorPagina + 1 }}–{{
+                        Math.min(diagPaginaActual * diagPorPagina, diagFiltrados.length)
+                      }}
+                      de {{ diagFiltrados.length }}
+                    </span>
+                  </div>
+                  <div v-else></div>
+
+                  <!-- Botón Finalizar -->
                   <button
                     type="button"
                     @click="finalizarInternamiento"
@@ -1341,9 +1491,12 @@ watch(
                   </button>
                 </div>
               </div>
+              <!-- fin tabla diagnósticos -->
             </div>
           </div>
+          <!-- fin paso 3 -->
         </div>
+        <!-- fin vista preinternamientos -->
       </div>
     </div>
   </section>
