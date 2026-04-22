@@ -33,6 +33,10 @@ const form = reactive({
   otroDiagnostico: '',
 })
 
+const cieEsRequerido = computed(() => {
+  return !form.otroDiagnostico || form.otroDiagnostico.trim() === ''
+})
+
 function cerrar() {
   emit('close')
 }
@@ -47,6 +51,11 @@ async function agregarDiagnostico() {
     props.initialValues.idCuenta ||
     pacienteStore.detalle?.idCtacte ||
     ''
+
+  if (cieEsRequerido.value && !form.codigoCie10) {
+    alert('Debe ingresar un CIE-10 o un diagnóstico alternativo')
+    return
+  }
 
   apiPreIntStore.setContextIds({
     idInt: form.idInt || props.initialValues.idInt || props.initialValues.idInternamiento || '',
@@ -272,7 +281,7 @@ const apiPreIntStore = preinternamientodiagnosticoStore()
             />
           </div>
 
-          <div class="space-y-2 lg:col-start-2 lg:row-start-1">
+          <div class="space-y-2 lg:col-start-2 lg:row-start-1 hidden">
             <label class="block text-sm font-semibold text-slate-700">ID Int</label>
             <input
               v-model="form.idInt"
@@ -374,7 +383,7 @@ const apiPreIntStore = preinternamientodiagnosticoStore()
                   class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
                   placeholder="Ej: A00.0"
                   autocomplete="off"
-                  required
+                  :required="cieEsRequerido"
                 />
                 <ul
                   v-if="cieDropdown && cieInput && ciesFiltrados.length"
