@@ -14,7 +14,7 @@ import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
 
 // Control de pasos
-const paso = ref(1) // 1: listado, 2: formulario, 3: diagnósticos/finalizar
+const paso = ref(1)
 
 function retrocederPaso() {
   if (paso.value > 1) paso.value--
@@ -95,7 +95,39 @@ const habitacion = ref('')
 // Cama
 const cama = ref('')
 
-// ── Búsqueda y paginación de diagnósticos ──────────────────────────────────
+// ── Búsqueda y paginación PASO 1 (preinternamientos)
+const listaBusqueda = ref('')
+const listaPaginaActual = ref(1)
+const listaPorPagina = 10
+
+const listaFiltrada = computed(() => {
+  const q = listaBusqueda.value.toLowerCase().trim()
+  if (!q) return internamientos.value
+  return internamientos.value.filter(
+    (i) =>
+      i.ctacte?.toLowerCase().includes(q) ||
+      i.paciente?.toLowerCase().includes(q) ||
+      i.medico?.toLowerCase().includes(q) ||
+      i.especialidad?.toLowerCase().includes(q) ||
+      i.fechaPreIntCia?.toLowerCase().includes(q) ||
+      i.login?.toLowerCase().includes(q),
+  )
+})
+
+const listaTotalPaginas = computed(() =>
+  Math.max(1, Math.ceil(listaFiltrada.value.length / listaPorPagina)),
+)
+
+const listaPaginada = computed(() => {
+  const inicio = (listaPaginaActual.value - 1) * listaPorPagina
+  return listaFiltrada.value.slice(inicio, inicio + listaPorPagina)
+})
+
+watch(listaBusqueda, () => {
+  listaPaginaActual.value = 1
+})
+
+// ── Búsqueda y paginación PASO 3 (diagnósticos)
 const diagBusqueda = ref('')
 const diagPaginaActual = ref(1)
 const diagPorPagina = 5
@@ -125,7 +157,6 @@ const diagPaginados = computed(() => {
 watch(diagBusqueda, () => {
   diagPaginaActual.value = 1
 })
-// ───────────────────────────────────────────────────────────────────────────
 
 // onMounted agrupado
 onMounted(() => {
@@ -137,7 +168,6 @@ onMounted(() => {
   if (tipoHabitacionStore.habitaciones.length === 0) tipoHabitacionStore.loadTipoHabitacion()
 })
 
-// Función para seleccionar preinternamiento
 function selectPreinternamiento(numeroCuenta, idInt) {
   console.log('idInt recibido:', idInt)
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
@@ -158,6 +188,8 @@ const onSeguirClick = async () => {
     internamiento: {
       idInt: apiFormularioDetalleStore.detalle?.idInt,
       idCtacte: apiCuentaPreintStore.detalleCuenta?.idCtacte,
+      fecha: fechaInternamiento.value,
+      hora: horaInternamiento.value,
       idMedico: medicoStore.medicoSelected?.idPersonal,
       idEspecialidad: especialidadStore.especialidadSelected?.idEspecialidad,
       tipoInt: tipoInternamiento.value,
@@ -191,8 +223,10 @@ const onSeguirClick = async () => {
     await Promise.all([
       apiInternamientoStore.updateHospInt(formDataInternamiento),
       apiInternamientoStore.registrarHospIntHab(formDataHab),
-      apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt),
     ])
+    await apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(
+      apiFormularioDetalleStore.detalle?.idInt,
+    )
     await apiInternamientoStore.loadDetalleInternamiento(apiFormularioDetalleStore.detalle?.idInt)
     successAlert('Se registró los primeros datos correctamente')
     paso.value = 3
@@ -224,6 +258,10 @@ async function eliminarDiagnostico(diag) {
   const ok = await diagnosticoListadoStore.eliminarPreintDiagnostico(idInt, idDiag)
   if (ok) {
     await cargarDiagnosticos(idInt)
+
+    if (diagPaginados.value.length === 0 && diagPaginaActual.value > 1) {
+      diagPaginaActual.value--
+    }
   }
 }
 
@@ -514,7 +552,37 @@ watch(
             </div>
             <br />
             <h2 class="mb-4 text-lg font-bold text-slate-900">Listado de preinternamiento</h2>
+
             <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <!-- Buscador paso 1: solo aparece si hay más de 10 registros -->
+              <div
+                v-if="internamientos.length > 10"
+                class="flex justify-end px-4 py-3 border-b border-slate-100 bg-slate-50/60"
+              >
+                <div class="relative w-72">
+                  <span
+                    class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <circle cx="11" cy="11" r="7" stroke-width="2" />
+                      <path stroke-linecap="round" stroke-width="2" d="M17 17l3 3" />
+                    </svg>
+                  </span>
+                  <input
+                    v-model="listaBusqueda"
+                    type="text"
+                    placeholder="Buscar preinternamiento..."
+                    class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
+                  />
+                </div>
+              </div>
+
               <table class="min-w-full text-sm text-left text-slate-700">
                 <thead class="bg-slate-100 text-slate-700">
                   <tr>
@@ -534,18 +602,43 @@ watch(
                       Cargando preinternamientos pendientes...
                     </td>
                   </tr>
+                  <!-- Sin resultados de búsqueda -->
+                  <tr v-else-if="listaBusqueda && listaFiltrada.length === 0">
+                    <td colspan="8" class="px-4 py-10 text-center text-slate-400 bg-white">
+                      <div class="flex flex-col items-center gap-2">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-8 w-8 text-slate-300"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <circle cx="11" cy="11" r="7" stroke-width="1.5" />
+                          <path stroke-linecap="round" stroke-width="1.5" d="M17 17l3 3" />
+                        </svg>
+                        <span class="text-sm">
+                          No se encontraron resultados para "<strong>{{ listaBusqueda }}</strong
+                          >"
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Sin datos -->
                   <tr v-else-if="internamientos.length === 0">
                     <td colspan="8" class="px-4 py-8 text-center text-slate-500">
                       Sin resultados por mostrar
                     </td>
                   </tr>
+                  <!-- Filas paginadas -->
                   <tr
                     v-else
-                    v-for="(item, index) in internamientos"
+                    v-for="(item, index) in listaPaginada"
                     :key="item.idInt || index"
                     class="border-t border-slate-200 hover:bg-slate-50 transition-colors"
                   >
-                    <td class="px-4 py-3">{{ index + 1 }}</td>
+                    <td class="px-4 py-3">
+                      {{ (listaPaginaActual - 1) * listaPorPagina + index + 1 }}
+                    </td>
                     <td class="px-4 py-3 font-black text-[#1f6f74]">{{ item.ctacte }}</td>
                     <td class="px-4 py-3">{{ item.paciente }}</td>
                     <td class="px-4 py-3">{{ item.medico }}</td>
@@ -590,6 +683,84 @@ watch(
                   </tr>
                 </tbody>
               </table>
+
+              <!-- Footer paginación paso 1 -->
+              <div
+                v-if="internamientos.length > 10 && listaFiltrada.length > 0"
+                class="flex items-center justify-between px-4 py-3 border-t border-slate-200 bg-white"
+              >
+                <div class="flex items-center gap-1">
+                  <!-- Anterior -->
+                  <button
+                    type="button"
+                    @click="listaPaginaActual > 1 && listaPaginaActual--"
+                    :disabled="listaPaginaActual === 1"
+                    class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 19l-7-7 7-7"
+                      />
+                    </svg>
+                  </button>
+
+                  <!-- Números de página -->
+                  <button
+                    v-for="p in listaTotalPaginas"
+                    :key="p"
+                    type="button"
+                    @click="listaPaginaActual = p"
+                    class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold transition"
+                    :class="
+                      listaPaginaActual === p
+                        ? 'bg-[#3F8F94] border-[#3F8F94] text-white shadow'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-[#3F8F94] hover:text-[#3F8F94]'
+                    "
+                  >
+                    {{ p }}
+                  </button>
+
+                  <!-- Siguiente -->
+                  <button
+                    type="button"
+                    @click="listaPaginaActual < listaTotalPaginas && listaPaginaActual++"
+                    :disabled="listaPaginaActual === listaTotalPaginas"
+                    class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </button>
+
+                  <!-- Contador -->
+                  <span class="ml-2 text-xs text-slate-400">
+                    {{ (listaPaginaActual - 1) * listaPorPagina + 1 }}–{{
+                      Math.min(listaPaginaActual * listaPorPagina, listaFiltrada.length)
+                    }}
+                    de {{ listaFiltrada.length }}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -659,8 +830,8 @@ watch(
                   class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 sm:p-6"
                 >
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -668,17 +839,16 @@ watch(
                         stroke="currentColor"
                       >
                         <rect x="2" y="7" width="20" height="10" rx="2" />
-                        <path d="M2 10h20" />
-                      </svg>
-                    </span>
+                        <path d="M2 10h20" /></svg
+                    ></span>
                     <span class="font-semibold">CtaCte:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.numeroCuenta
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -686,17 +856,16 @@ watch(
                         stroke="currentColor"
                       >
                         <rect x="3" y="4" width="18" height="18" rx="2" />
-                        <path d="M16 2v4M8 2v4M3 10h18" />
-                      </svg>
-                    </span>
+                        <path d="M16 2v4M8 2v4M3 10h18" /></svg
+                    ></span>
                     <span class="font-semibold">Fecha Inicio:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.fechaInicio
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -704,17 +873,16 @@ watch(
                         stroke="currentColor"
                       >
                         <circle cx="12" cy="8" r="4" />
-                        <path d="M4 20c0-4 8-4 8-4s8 0 8 4" />
-                      </svg>
-                    </span>
+                        <path d="M4 20c0-4 8-4 8-4s8 0 8 4" /></svg
+                    ></span>
                     <span class="font-semibold">Paciente:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.paciente
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -723,17 +891,16 @@ watch(
                       >
                         <rect x="4" y="4" width="16" height="16" rx="2" />
                         <circle cx="12" cy="10" r="3" />
-                        <path d="M6 18c0-2 4-3 6-3s6 1 6 3" />
-                      </svg>
-                    </span>
+                        <path d="M6 18c0-2 4-3 6-3s6 1 6 3" /></svg
+                    ></span>
                     <span class="font-semibold">Titular:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.titular
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -741,17 +908,16 @@ watch(
                         stroke="currentColor"
                       >
                         <rect x="3" y="7" width="18" height="13" rx="2" />
-                        <path d="M16 3v4M8 3v4M3 10h18" />
-                      </svg>
-                    </span>
+                        <path d="M16 3v4M8 3v4M3 10h18" /></svg
+                    ></span>
                     <span class="font-semibold">Compañía:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.compania
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -759,17 +925,16 @@ watch(
                         stroke="currentColor"
                       >
                         <rect x="3" y="3" width="18" height="18" rx="2" />
-                        <path d="M9 9h6M9 15h6" />
-                      </svg>
-                    </span>
+                        <path d="M9 9h6M9 15h6" /></svg
+                    ></span>
                     <span class="font-semibold">Empresa:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.empresa
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -777,34 +942,32 @@ watch(
                         stroke="currentColor"
                       >
                         <circle cx="12" cy="12" r="10" />
-                        <path d="M8 12l2 2 4-4" />
-                      </svg>
-                    </span>
+                        <path d="M8 12l2 2 4-4" /></svg
+                    ></span>
                     <span class="font-semibold">Plan:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.plan
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                       >
-                        <path d="M5 13l4 4L19 7" />
-                      </svg>
-                    </span>
+                        <path d="M5 13l4 4L19 7" /></svg
+                    ></span>
                     <span class="font-semibold">Atención:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.atencion
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -812,17 +975,16 @@ watch(
                         stroke="currentColor"
                       >
                         <circle cx="12" cy="12" r="10" />
-                        <path d="M12 16v-4M12 8h.01" />
-                      </svg>
-                    </span>
+                        <path d="M12 16v-4M12 8h.01" /></svg
+                    ></span>
                     <span class="font-semibold">Código GGSS:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.codigoGGSS
                     }}</span>
                   </div>
                   <div class="flex items-center gap-3 text-sm text-slate-700">
-                    <span class="text-[#3F8F94]">
-                      <svg
+                    <span class="text-[#3F8F94]"
+                      ><svg
                         xmlns="http://www.w3.org/2000/svg"
                         class="h-4 w-4"
                         fill="none"
@@ -831,9 +993,8 @@ watch(
                       >
                         <path
                           d="M17 18a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2h10z"
-                        />
-                      </svg>
-                    </span>
+                        /></svg
+                    ></span>
                     <span class="font-semibold">Límite:</span>
                     <span class="font-bold text-[#1f6f74]">{{
                       apiCuentaPreintStore.detalleCuenta.limite
@@ -1278,7 +1439,7 @@ watch(
                   </div>
 
                   <br />
-                  <!-- Buscador: solo aparece si hay más de 5 diagnósticos -->
+                  <!-- Buscador paso 3: solo aparece si hay más de 5 diagnósticos -->
                   <div
                     v-if="diagnosticoListadoStore.preintdiagnosticos.length > 5"
                     class="flex justify-end"
@@ -1308,7 +1469,7 @@ watch(
                   </div>
                 </div>
 
-                <!-- Tabla -->
+                <!-- Tabla diagnósticos -->
                 <table class="w-full text-sm">
                   <thead class="bg-slate-50 text-slate-700">
                     <tr>
@@ -1354,7 +1515,7 @@ watch(
                         </div>
                       </td>
                     </tr>
-                    <!-- Sin diagnósticos en absoluto -->
+                    <!-- Sin diagnósticos -->
                     <tr v-else-if="!diagnosticoListadoStore.preintdiagnosticos.length">
                       <td colspan="6" class="px-4 py-12 text-center text-slate-500 bg-white">
                         Aún no hay diagnósticos registrados.
@@ -1410,7 +1571,6 @@ watch(
                     v-if="diagnosticoListadoStore.preintdiagnosticos.length > 5"
                     class="flex items-center gap-1"
                   >
-                    <!-- Botón anterior -->
                     <button
                       type="button"
                       @click="diagPaginaActual > 1 && diagPaginaActual--"
@@ -1432,8 +1592,6 @@ watch(
                         />
                       </svg>
                     </button>
-
-                    <!-- Números de página -->
                     <button
                       v-for="p in diagTotalPaginas"
                       :key="p"
@@ -1448,8 +1606,6 @@ watch(
                     >
                       {{ p }}
                     </button>
-
-                    <!-- Botón siguiente -->
                     <button
                       type="button"
                       @click="diagPaginaActual < diagTotalPaginas && diagPaginaActual++"
@@ -1471,8 +1627,6 @@ watch(
                         />
                       </svg>
                     </button>
-
-                    <!-- Contador -->
                     <span class="ml-2 text-xs text-slate-400">
                       {{ (diagPaginaActual - 1) * diagPorPagina + 1 }}–{{
                         Math.min(diagPaginaActual * diagPorPagina, diagFiltrados.length)
