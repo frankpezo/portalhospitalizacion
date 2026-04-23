@@ -113,5 +113,30 @@ export const internamientoStore = defineStore('internamientos', {
         this.loading = false
       }
     },
+
+    //BUSCAR INTERNAMIENTO
+
+    //Modo paciente
+    async buscarIntModoPaciente(formData) {
+      this.loading = true
+      try {
+        const { data } = await internamientoService.postBuscarModoPacienteApi(formData)
+
+        if (data.estado !== 'success') {
+          throw new Error(data.mensaje || 'Error en la búsqueda')
+        }
+
+        this.internamientos = data.data
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'Error al buscar modo paciente'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
   },
 })

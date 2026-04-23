@@ -23,4 +23,9 @@ export const internamientoService = {
   postFinalizarInternamientoApi(payload) {
     return api.post(`/finalizarinternamiento`, payload)
   },
+
+  // TAB 2 ---  BUSCAR INTERNAMIETNO
+  postBuscarModoPacienteApi(formData) {
+    return api.post('/buscarintmodopaciente', formData)
+  },
 }
