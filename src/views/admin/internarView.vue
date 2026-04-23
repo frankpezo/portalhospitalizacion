@@ -167,7 +167,6 @@ onMounted(() => {
   if (liquidadorStore.liquidadores.length === 0) liquidadorStore.getLiquidador()
   if (tipoHabitacionStore.habitaciones.length === 0) tipoHabitacionStore.loadTipoHabitacion()
 })
-
 function selectPreinternamiento(numeroCuenta, idInt) {
   console.log('idInt recibido:', idInt)
   apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
@@ -356,6 +355,64 @@ watch(
   () => cama.value,
   (v) => console.log('Cama seleccionada:', v),
 )
+
+//Búsqueda MODO PACIENTE
+const formPaciente = ref({
+  modo: 'PACIENTE',
+  apepat: '',
+  apemat: '',
+  nombres: '',
+})
+
+const searchText = ref('')
+const currentPage = ref(1)
+const pageSize = 10
+
+async function buscarPorPaciente() {
+  const apepat = formPaciente.value.apepat?.trim()
+  const apemat = formPaciente.value.apemat?.trim()
+  const nombres = formPaciente.value.nombres?.trim()
+
+  if (!apepat && !apemat && !nombres) {
+    errorAlert('Ingrese al menos un dato')
+    return
+  }
+
+  const payload = {
+    modo: 'PACIENTE',
+    apepat: formPaciente.value.apepat || '',
+    apemat: formPaciente.value.apemat || '',
+    nombres: formPaciente.value.nombres || '',
+  }
+
+  await apiInternamientoStore.buscarIntModoPaciente(payload)
+  currentPage.value = 1
+}
+
+function selectInternamiento(idCtacte, idInt) {
+  console.log(`
+    INTERNAMIENTO SELECCIONADO
+    ---------------------------------
+    idCtacte: ${idCtacte},
+    idInt: ${idInt},
+    Nro. Cuenta: ${internamientos.value.find((i) => i.idCtacte === idCtacte)?.nroCtacte || 'N/A'},
+    NombreCompleto: ${internamientos.value.find((i) => i.idCtacte === idCtacte)?.nombreCompleto || 'N/A'}
+  `)
+}
+
+const filteredPacientes = computed(() => {
+  if (!searchText.value) return internamientos.value
+  return internamientos.value.filter((p) =>
+    (p.nombreCompleto || '').toLowerCase().includes(searchText.value.toLowerCase()),
+  )
+})
+
+const paginatedPacientes = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredPacientes.value.slice(start, start + pageSize)
+})
+
+const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
 </script>
 
 <template>
@@ -471,16 +528,19 @@ watch(
               </p>
               <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
                 <input
+                  v-model="formPaciente.apepat"
                   type="text"
                   placeholder="Apellido paterno"
                   class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                 />
                 <input
+                  v-model="formPaciente.apemat"
                   type="text"
                   placeholder="Apellido materno"
                   class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                 />
                 <input
+                  v-model="formPaciente.nombres"
                   type="text"
                   placeholder="Nombres"
                   class="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
@@ -488,6 +548,7 @@ watch(
               </div>
               <div class="pt-2">
                 <button
+                  @click="buscarPorPaciente"
                   type="button"
                   class="inline-flex items-center justify-center rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#357f83]"
                 >
@@ -518,6 +579,309 @@ watch(
                 </button>
               </div>
             </article>
+          </div>
+          <!-- Tabla de resultados solo en búsqueda parcial y paso 1 -->
+          <div
+            v-if="
+              activeSearchTab === 'paciente' && internamientos.length > 0 /* &&
+              !(formPaciente.apepat && formPaciente.apemat && formPaciente.nombres) */
+            "
+            class="rounded-2xl border border-slate-200 bg-white mt-8 mb-10 shadow-lg"
+          >
+            <div
+              class="border-b border-slate-200 px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+            >
+              <div>
+                <h3 class="text-lg font-semibold text-[#3F8F94]">Resultados de búsqueda</h3>
+                <p class="text-sm text-slate-500">Selecciona un paciente para continuar.</p>
+              </div>
+              <div class="flex justify-end w-full sm:w-auto">
+                <input
+                  type="text"
+                  placeholder="Buscar paciente, DNI o cuenta..."
+                  class="w-full sm:w-64 rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#3F8F94] shadow-sm"
+                  v-model="searchText"
+                  @input="currentPage = 1"
+                />
+              </div>
+            </div>
+            <div class="px-8 py-10 text-center">
+              <div class="overflow-x-auto rounded-xl border border-slate-100 shadow-sm">
+                <table class="min-w-205 w-full text-sm">
+                  <thead class="bg-slate-50 text-left text-slate-600">
+                    <tr>
+                      <th class="px-4 py-3 font-semibold text-center">#</th>
+                      <th class="px-6 py-3 font-semibold text-center">Nro. Cuenta</th>
+                      <th class="px-6 py-3 font-semibold text-center">Paciente</th>
+                      <th class="px-6 py-3 font-semibold text-center hidden">Id ctacte</th>
+                      <th class="px-6 py-3 font-semibold text-center hidden">Id hosp int</th>
+                      <th class="px-6 py-3 font-semibold text-center">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      v-for="(paciente, idx) in paginatedPacientes"
+                      :key="paciente.idPersonal"
+                      class="hover:bg-slate-50 transition"
+                    >
+                      <td class="px-4 py-3 text-center font-semibold">
+                        {{ (currentPage - 1) * pageSize + idx + 1 }}
+                      </td>
+                      <td class="px-6 py-3">{{ paciente.nroCtacte }}</td>
+
+                      <td class="px-6 py-3">{{ paciente.nombreCompleto }}</td>
+                      <td class="px-6 py-3 hidden">{{ paciente.idCtacte }}</td>
+                      <td class="px-6 py-3 hidden">{{ paciente.idInt }}</td>
+
+                      <td class="px-6 py-3">
+                        <button
+                          @click="selectInternamiento(paciente.idCtacte, paciente.idInt)"
+                          class="rounded-lg bg-[#3F8F94] px-4 py-2 text-xs text-white font-semibold shadow hover:bg-[#357c80] transition"
+                        >
+                          Seleccionar
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                  <div class="flex justify-center items-center gap-2 mt-4 w-full">
+                    <button
+                      :disabled="currentPage === 1"
+                      @click="currentPage--"
+                      class="flex items-center gap-1 px-4 py-2 rounded-lg font-semibold shadow transition bg-white border border-[#3F8F94] text-[#3F8F94] hover:bg-[#3F8F94] hover:text-white disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 19l-7-7 7-7"
+                        />
+                      </svg>
+                      Anterior
+                    </button>
+                    <span class="mx-2 text-sm font-medium text-slate-600 select-none"
+                      >Página {{ currentPage }} de {{ totalPages }}</span
+                    >
+                    <button
+                      :disabled="currentPage === totalPages || totalPages === 0"
+                      @click="currentPage++"
+                      class="flex items-center gap-1 px-4 py-2 rounded-lg font-semibold shadow transition bg-white border border-[#3F8F94] text-[#3F8F94] hover:bg-[#3F8F94] hover:text-white disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed"
+                    >
+                      Siguiente
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!--- DATOS INTERNAMIE -->
+          <!-- Detalles de la cuenta -->
+          <div class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div v-if="apiCuentaPreintStore.detalleCuenta" class="p-5 sm:p-6 lg:p-8 space-y-8">
+              <div>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
+                  Detalles de la cuenta
+                </h3>
+                <div
+                  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-8 rounded-2xl border border-slate-100 bg-slate-50/70 p-5 sm:p-6"
+                >
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="2" y="7" width="20" height="10" rx="2" />
+                        <path d="M2 10h20" /></svg
+                    ></span>
+                    <span class="font-semibold">CtaCte:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.numeroCuenta
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" /></svg
+                    ></span>
+                    <span class="font-semibold">Fecha Inicio:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.fechaInicio
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 8-4 8-4s8 0 8 4" /></svg
+                    ></span>
+                    <span class="font-semibold">Paciente:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.paciente
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                        <circle cx="12" cy="10" r="3" />
+                        <path d="M6 18c0-2 4-3 6-3s6 1 6 3" /></svg
+                    ></span>
+                    <span class="font-semibold">Titular:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.titular
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="3" y="7" width="18" height="13" rx="2" />
+                        <path d="M16 3v4M8 3v4M3 10h18" /></svg
+                    ></span>
+                    <span class="font-semibold">Compañía:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.compania
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M9 9h6M9 15h6" /></svg
+                    ></span>
+                    <span class="font-semibold">Empresa:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.empresa
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M8 12l2 2 4-4" /></svg
+                    ></span>
+                    <span class="font-semibold">Plan:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.plan
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path d="M5 13l4 4L19 7" /></svg
+                    ></span>
+                    <span class="font-semibold">Atención:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.atencion
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4M12 8h.01" /></svg
+                    ></span>
+                    <span class="font-semibold">Código GGSS:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.codigoGGSS
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-sm text-slate-700">
+                    <span class="text-[#3F8F94]"
+                      ><svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          d="M17 18a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v9a2 2 0 002 2h10z"
+                        /></svg
+                    ></span>
+                    <span class="font-semibold">Límite:</span>
+                    <span class="font-bold text-[#1f6f74]">{{
+                      apiCuentaPreintStore.detalleCuenta.limite
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <br />
+            </div>
           </div>
         </div>
 
