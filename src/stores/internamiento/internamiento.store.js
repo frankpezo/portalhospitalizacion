@@ -6,6 +6,7 @@ export const internamientoStore = defineStore('internamientos', {
   state: () => ({
     internamientos: [],
     internamientoSelected: null,
+    cuentaDetalleSelected: null,
     loading: false,
   }),
 
@@ -133,6 +134,25 @@ export const internamientoStore = defineStore('internamientos', {
           e?.response?.data?.msg ||
           e?.message ||
           'Error al buscar modo paciente'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    //DETALLE CUENTA CTACTE
+    async loadDetalleCuentaCtacte(idCtacte) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.getDetalleCuentaCtacteApi(idCtacte)
+        this.cuentaDetalleSelected = data?.data || []
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'No se puede mostrar detalle cuenta'
         errorAlert(msg)
       } finally {
         this.loading = false

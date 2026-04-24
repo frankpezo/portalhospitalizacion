@@ -28,4 +28,8 @@ export const internamientoService = {
   postBuscarModoPacienteApi(formData) {
     return api.post('/buscarintmodopaciente', formData)
   },
+
+  getDetalleCuentaCtacteApi(id) {
+    return api.get(`/cuentadetallectacte/${id}`)
+  },
 }

@@ -364,6 +364,8 @@ const formPaciente = ref({
   nombres: '',
 })
 
+const cuentaSeleccionada = ref(null)
+
 const searchText = ref('')
 const currentPage = ref(1)
 const pageSize = 10
@@ -389,7 +391,7 @@ async function buscarPorPaciente() {
   currentPage.value = 1
 }
 
-function selectInternamiento(idCtacte, idInt) {
+async function selectInternamiento(idCtacte, idInt) {
   console.log(`
     INTERNAMIENTO SELECCIONADO
     ---------------------------------
@@ -398,6 +400,24 @@ function selectInternamiento(idCtacte, idInt) {
     Nro. Cuenta: ${internamientos.value.find((i) => i.idCtacte === idCtacte)?.nroCtacte || 'N/A'},
     NombreCompleto: ${internamientos.value.find((i) => i.idCtacte === idCtacte)?.nombreCompleto || 'N/A'}
   `)
+
+  //detalle cuenta store
+  await apiInternamientoStore.loadDetalleCuentaCtacte(idCtacte)
+  cuentaSeleccionada.value =
+    apiInternamientoStore.cuentaDetalleSelected?.data?.[0] ||
+    apiInternamientoStore.cuentaDetalleSelected?.[0] ||
+    null
+
+  console.log('CUENTA SELECCIONADA:', cuentaSeleccionada.value)
+  /*  detalle.forEach((item, index) => {
+    console.log(`
+      Registro ${index + 1}
+      ------------------------
+      idPersonal: ${item.idPersonal}
+      nombrePaciente: ${item.nombrePaciente}
+      consumo: ${item.consumo}
+    `)
+  }) */
 }
 
 const filteredPacientes = computed(() => {
@@ -698,7 +718,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
           <!--- DATOS INTERNAMIE -->
           <!-- Detalles de la cuenta -->
           <div class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div v-if="apiCuentaPreintStore.detalleCuenta" class="p-5 sm:p-6 lg:p-8 space-y-8">
+            <div class="p-5 sm:p-6 lg:p-8 space-y-8">
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
                   Detalles de la cuenta
@@ -720,9 +740,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">CtaCte:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.numeroCuenta
+                      cuentaSeleccionada?.nroCuenta || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -737,9 +758,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Fecha Inicio:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.fechaInicio
+                      cuentaSeleccionada?.fechaInicio || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -754,9 +776,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Paciente:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.paciente
+                      cuentaSeleccionada?.nombrePaciente || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -772,9 +795,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Titular:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.titular
+                      cuentaSeleccionada?.nombreTitular || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -789,9 +813,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Compañía:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.compania
+                      cuentaSeleccionada?.nombreCompania || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -806,9 +831,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Empresa:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.empresa
+                      cuentaSeleccionada?.nombreEmpresa || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -823,9 +849,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Plan:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.plan
+                      cuentaSeleccionada?.nombrePlan || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -839,9 +866,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Atención:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.atencion
+                      cuentaSeleccionada?.tipoAtencion || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -856,9 +884,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Código GGSS:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.codigoGGSS
+                      cuentaSeleccionada?.codggss || 'N/A'
                     }}</span>
                   </div>
+
                   <div class="flex items-center gap-3 text-sm text-slate-700">
                     <span class="text-[#3F8F94]"
                       ><svg
@@ -874,12 +903,11 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     ></span>
                     <span class="font-semibold">Límite:</span>
                     <span class="font-bold text-[#1f6f74]">{{
-                      apiCuentaPreintStore.detalleCuenta.limite
+                      cuentaSeleccionada?.limite || 'N/A'
                     }}</span>
                   </div>
                 </div>
               </div>
-
               <br />
             </div>
           </div>
