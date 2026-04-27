@@ -365,6 +365,7 @@ const formPaciente = ref({
 })
 
 const cuentaSeleccionada = ref(null)
+const internamientoDetalle = ref(null)
 
 const searchText = ref('')
 const currentPage = ref(1)
@@ -409,6 +410,16 @@ async function selectInternamiento(idCtacte, idInt) {
     null
 
   console.log('CUENTA SELECCIONADA:', cuentaSeleccionada.value)
+
+  //Detalles internamineto
+  await apiInternamientoStore.loadDetallaInternamientoByIdInt(idInt)
+  internamientoDetalle.value =
+    apiInternamientoStore.internamientoDetalleSelected?.data?.[0] ||
+    apiInternamientoStore.internamientoDetalleSelected?.[0] ||
+    null
+
+  console.log('DETALLE INTERNAMIENTO:', internamientoDetalle.value)
+
   /*  detalle.forEach((item, index) => {
     console.log(`
       Registro ${index + 1}
@@ -909,6 +920,323 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                 </div>
               </div>
               <br />
+            </div>
+          </div>
+          <!---Detalles cuenta internamiento -->
+          <div
+            class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
+          >
+            <div
+              class="bg-gradient-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
+            >
+              <p class="text-lg text-slate-600 mt-1 font-bold">Detalles del internamiento</p>
+            </div>
+
+            <div class="p-6 sm:p-8">
+              <!-- Resumen -->
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm">
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Internamiento</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1">
+                    Fecha: {{ internamientoDetalle?.fecha }} - Hora:
+                    {{ internamientoDetalle?.hora }}
+                  </p>
+                </div>
+
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Médico</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ internamientoDetalle?.medico || 'N/A' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Tipo Hab.</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ internamientoDetalle?.tipoHab || 'N/A' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Nro Hab.</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ internamientoDetalle?.nroHab || 'N/A' }}
+                  </p>
+                </div>
+                <div
+                  class="rounded-2xl border border-slate-200 p-4 bg-slate-50/80 shadow-sm md:col-span-2 lg:col-span-1"
+                >
+                  <p class="text-xs uppercase tracking-wide text-slate-500">Cama</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-800 mt-1 truncate">
+                    {{ internamientoDetalle?.cama || 'N/A' }}
+                  </p>
+                </div>
+              </div>
+
+              <br />
+              <br />
+              <!-- Tabla de Diagnósticos -->
+              <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <!-- Header -->
+                <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200 space-y-3">
+                  <!-- Fila: retroceder / título / añadir -->
+                  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                    <div class="justify-self-start">
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:border-[#3F8F94] hover:text-[#2f6f73] hover:bg-[#f0f8f8] transition"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M15 19l-7-7 7-7"
+                          />
+                        </svg>
+                        Retroceder
+                      </button>
+                    </div>
+                    <h4 class="text-base font-bold text-slate-800 text-center">Diagnósticos</h4>
+                    <div class="justify-self-end">
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-4 py-2 text-sm font-semibold text-white shadow-md ring-1 ring-[#3F8F94]/20 transition hover:bg-[#357c80] hover:shadow-lg"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M12 4v16m8-8H4" />
+                        </svg>
+                        Añadir
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Buscador -->
+                  <div class="flex justify-end">
+                    <div class="relative w-72">
+                      <span
+                        class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <circle cx="11" cy="11" r="7" stroke-width="2" />
+                          <path stroke-linecap="round" stroke-width="2" d="M17 17l3 3" />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Buscar diagnóstico..."
+                        class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tabla -->
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Fecha
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Médico
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Especialidad
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Tipo
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Diagnóst.
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-center font-semibold">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">12/04/2025</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dr. Juan Pérez</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Cardiología</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Principal</td>
+                      <td class="px-4 py-3 border-b border-slate-200">I21.0</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m-8 0h8m-9 0l1 14a1 1 0 001 1h6a1 1 0 001-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          Eliminar
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">13/04/2025</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dr. Juan Pérez</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Cardiología</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
+                      <td class="px-4 py-3 border-b border-slate-200">E11.9</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m-8 0h8m-9 0l1 14a1 1 0 001 1h6a1 1 0 001-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          Eliminar
+                        </button>
+                      </td>
+                    </tr>
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">13/04/2025</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dra. Ana Torres</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Medicina Interna</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
+                      <td class="px-4 py-3 border-b border-slate-200">J18.9</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m-8 0h8m-9 0l1 14a1 1 0 001 1h6a1 1 0 001-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          Eliminar
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Footer: paginación + botón finalizar -->
+                <div
+                  class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
+                >
+                  <!-- Paginación -->
+                  <div class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
+                      disabled
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 19l-7-7 7-7"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold bg-[#3F8F94] border-[#3F8F94] text-white shadow"
+                    >
+                      1
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold border-slate-200 bg-white text-slate-600 hover:border-[#3F8F94] hover:text-[#3F8F94]"
+                    >
+                      2
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </button>
+                    <span class="ml-2 text-xs text-slate-400">1–3 de 8</span>
+                  </div>
+
+                  <!-- Botón Finalizar -->
+                  <!--  <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
+                  >
+                    Finalizar internamiento
+                  </button> -->
+                </div>
+              </div>
             </div>
           </div>
         </div>

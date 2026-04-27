@@ -7,6 +7,7 @@ export const internamientoStore = defineStore('internamientos', {
     internamientos: [],
     internamientoSelected: null,
     cuentaDetalleSelected: null,
+    internamientoDetalleSelected: null,
     loading: false,
   }),
 
@@ -147,6 +148,25 @@ export const internamientoStore = defineStore('internamientos', {
       try {
         const { data } = await internamientoService.getDetalleCuentaCtacteApi(idCtacte)
         this.cuentaDetalleSelected = data?.data || []
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'No se puede mostrar detalle cuenta'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    //DETALLA INTERNAMIENTO
+    async loadDetallaInternamientoByIdInt(idInt) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.getDetalleInternamientoByIdIntApi(idInt)
+        this.internamientoDetalleSelected = data?.data || []
       } catch (e) {
         const msg =
           e?.response?.data?.mensaje ||
