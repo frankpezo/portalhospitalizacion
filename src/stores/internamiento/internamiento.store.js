@@ -8,6 +8,7 @@ export const internamientoStore = defineStore('internamientos', {
     internamientoSelected: null,
     cuentaDetalleSelected: null,
     internamientoDetalleSelected: null,
+    diagnosticoDetalleSelected: null,
     loading: false,
   }),
 
@@ -167,6 +168,25 @@ export const internamientoStore = defineStore('internamientos', {
       try {
         const { data } = await internamientoService.getDetalleInternamientoByIdIntApi(idInt)
         this.internamientoDetalleSelected = data?.data || []
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'No se puede mostrar detalle cuenta'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    //DETALLE DIAGNOSTICO
+    async loadDetalleDiagnosticoByIdInt(idInt) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.getDetalleDiagnosticoByIdIntApi(idInt)
+        this.diagnosticoDetalleSelected = data?.data || []
       } catch (e) {
         const msg =
           e?.response?.data?.mensaje ||
