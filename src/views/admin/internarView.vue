@@ -366,6 +366,7 @@ const formPaciente = ref({
 
 const cuentaSeleccionada = ref(null)
 const internamientoDetalle = ref(null)
+const diagnosticoDetalle = ref(null)
 
 const searchText = ref('')
 const currentPage = ref(1)
@@ -420,15 +421,14 @@ async function selectInternamiento(idCtacte, idInt) {
 
   console.log('DETALLE INTERNAMIENTO:', internamientoDetalle.value)
 
-  /*  detalle.forEach((item, index) => {
-    console.log(`
-      Registro ${index + 1}
-      ------------------------
-      idPersonal: ${item.idPersonal}
-      nombrePaciente: ${item.nombrePaciente}
-      consumo: ${item.consumo}
-    `)
-  }) */
+  //Detalle diagnósticos
+  await apiInternamientoStore.loadDetalleDiagnosticoByIdInt(idInt)
+  diagnosticoDetalle.value =
+    apiInternamientoStore.diagnosticoDetalleSelected?.data?.[0] ||
+    apiInternamientoStore.diagnosticoDetalleSelected?.[0] ||
+    null
+
+  console.log('DETALLE DIAGNÓSTICO:', diagnosticoDetalle.value)
 }
 
 const filteredPacientes = computed(() => {
