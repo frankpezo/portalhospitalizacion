@@ -158,6 +158,41 @@ watch(diagBusqueda, () => {
   diagPaginaActual.value = 1
 })
 
+// ── Búsqueda y paginación para tabla de diagnósticos en detalles de internamiento
+const diagnosticoDetalle = ref(null)
+const diagDetalleBusqueda = ref('')
+const diagDetallePaginaActual = ref(1)
+const diagDetallePorPagina = 5
+
+const diagDetalleFiltrados = computed(() => {
+  const q = diagDetalleBusqueda.value.toLowerCase().trim()
+  if (!q) return diagnosticoDetalle.value || []
+  return (diagnosticoDetalle.value || []).filter(
+    (d) =>
+      d.medico?.toLowerCase().includes(q) ||
+      d.tipo?.toLowerCase().includes(q) ||
+      d.cie?.toLowerCase().includes(q) ||
+      d.fecha?.toLowerCase().includes(q),
+  )
+})
+
+const diagDetalleTotalPaginas = computed(() =>
+  Math.max(1, Math.ceil(diagDetalleFiltrados.value.length / diagDetallePorPagina)),
+)
+
+const diagDetallePaginados = computed(() => {
+  const inicio = (diagDetallePaginaActual.value - 1) * diagDetallePorPagina
+  return diagDetalleFiltrados.value.slice(inicio, inicio + diagDetallePorPagina)
+})
+
+watch(diagDetalleBusqueda, () => {
+  diagDetallePaginaActual.value = 1
+})
+
+watch(diagnosticoDetalle, () => {
+  diagDetallePaginaActual.value = 1
+})
+
 // onMounted agrupado
 onMounted(() => {
   if (internamientos.value.length === 0) apiInternamientoStore.loadPreintPendientes()
@@ -366,7 +401,6 @@ const formPaciente = ref({
 
 const cuentaSeleccionada = ref(null)
 const internamientoDetalle = ref(null)
-const diagnosticoDetalle = ref(null)
 
 const searchText = ref('')
 const currentPage = ref(1)
@@ -423,10 +457,7 @@ async function selectInternamiento(idCtacte, idInt) {
 
   //Detalle diagnósticos
   await apiInternamientoStore.loadDetalleDiagnosticoByIdInt(idInt)
-  diagnosticoDetalle.value =
-    apiInternamientoStore.diagnosticoDetalleSelected?.data?.[0] ||
-    apiInternamientoStore.diagnosticoDetalleSelected?.[0] ||
-    null
+  diagnosticoDetalle.value = apiInternamientoStore.diagnosticoDetalleSelected || []
 
   console.log('DETALLE DIAGNÓSTICO:', diagnosticoDetalle.value)
 }
@@ -1008,23 +1039,6 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                       </button>
                     </div>
                     <h4 class="text-base font-bold text-slate-800 text-center">Diagnósticos</h4>
-                    <div class="justify-self-end">
-                      <button
-                        type="button"
-                        class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-4 py-2 text-sm font-semibold text-white shadow-md ring-1 ring-[#3F8F94]/20 transition hover:bg-[#357c80] hover:shadow-lg"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="h-4 w-4"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path d="M12 4v16m8-8H4" />
-                        </svg>
-                        Añadir
-                      </button>
-                    </div>
                   </div>
 
                   <!-- Buscador -->
@@ -1048,6 +1062,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         type="text"
                         placeholder="Buscar diagnóstico..."
                         class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
+                        v-model="diagDetalleBusqueda"
                       />
                     </div>
                   </div>
@@ -1063,106 +1078,37 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                       <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
                         Médico
                       </th>
-                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
-                        Especialidad
-                      </th>
+
                       <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
                         Tipo
                       </th>
                       <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
                         Diagnóst.
                       </th>
-                      <th class="px-4 py-3 border-b border-slate-200 text-center font-semibold">
-                        Acciones
-                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr class="hover:bg-slate-50 transition">
-                      <td class="px-4 py-3 border-b border-slate-200">12/04/2025</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Dr. Juan Pérez</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Cardiología</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Principal</td>
-                      <td class="px-4 py-3 border-b border-slate-200">I21.0</td>
-                      <td class="px-4 py-3 border-b border-slate-200 text-center">
-                        <button
-                          type="button"
-                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 shrink-0"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m-8 0h8m-9 0l1 14a1 1 0 001 1h6a1 1 0 001-1l1-14m-9 0h6m-5 4v6m4-6v6"
-                            />
-                          </svg>
-                          Eliminar
-                        </button>
+                    <tr
+                      v-for="diagnosticos in diagDetallePaginados"
+                      :key="diagnosticos.idDiag"
+                      class="hover:bg-slate-50 transition"
+                    >
+                      <td class="px-4 py-3 border-b border-slate-200">
+                        {{ diagnosticos?.fecha }}
+                      </td>
+                      <td class="px-4 py-3 border-b border-slate-200">
+                        {{ diagnosticos?.medico }}
+                      </td>
+                      <td class="px-4 py-3 border-b border-slate-200">
+                        {{ diagnosticos?.tipo }}
+                      </td>
+                      <td class="px-4 py-3 border-b border-slate-200">
+                        {{ diagnosticos?.cie }}
                       </td>
                     </tr>
-                    <tr class="hover:bg-slate-50 transition">
-                      <td class="px-4 py-3 border-b border-slate-200">13/04/2025</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Dr. Juan Pérez</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Cardiología</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
-                      <td class="px-4 py-3 border-b border-slate-200">E11.9</td>
-                      <td class="px-4 py-3 border-b border-slate-200 text-center">
-                        <button
-                          type="button"
-                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 shrink-0"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m-8 0h8m-9 0l1 14a1 1 0 001 1h6a1 1 0 001-1l1-14m-9 0h6m-5 4v6m4-6v6"
-                            />
-                          </svg>
-                          Eliminar
-                        </button>
-                      </td>
-                    </tr>
-                    <tr class="hover:bg-slate-50 transition">
-                      <td class="px-4 py-3 border-b border-slate-200">13/04/2025</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Dra. Ana Torres</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Medicina Interna</td>
-                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
-                      <td class="px-4 py-3 border-b border-slate-200">J18.9</td>
-                      <td class="px-4 py-3 border-b border-slate-200 text-center">
-                        <button
-                          type="button"
-                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-4 w-4 shrink-0"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m-8 0h8m-9 0l1 14a1 1 0 001 1h6a1 1 0 001-1l1-14m-9 0h6m-5 4v6m4-6v6"
-                            />
-                          </svg>
-                          Eliminar
-                        </button>
+                    <tr v-if="diagDetalleFiltrados.length === 0">
+                      <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                        No se encontró registro
                       </td>
                     </tr>
                   </tbody>
@@ -1173,11 +1119,12 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                   class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
                 >
                   <!-- Paginación -->
-                  <div class="flex items-center gap-1">
+                  <div v-if="diagDetalleFiltrados.length > 5" class="flex items-center gap-1">
                     <button
                       type="button"
+                      @click="diagDetallePaginaActual > 1 && diagDetallePaginaActual--"
+                      :disabled="diagDetallePaginaActual === 1"
                       class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
-                      disabled
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1195,20 +1142,27 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                       </svg>
                     </button>
                     <button
+                      v-for="p in diagDetalleTotalPaginas"
+                      :key="p"
                       type="button"
-                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold bg-[#3F8F94] border-[#3F8F94] text-white shadow"
+                      @click="diagDetallePaginaActual = p"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold transition"
+                      :class="
+                        p === diagDetallePaginaActual
+                          ? 'bg-[#3F8F94] border-[#3F8F94] text-white shadow'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-[#3F8F94] hover:text-[#3F8F94]'
+                      "
                     >
-                      1
+                      {{ p }}
                     </button>
                     <button
                       type="button"
-                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold border-slate-200 bg-white text-slate-600 hover:border-[#3F8F94] hover:text-[#3F8F94]"
-                    >
-                      2
-                    </button>
-                    <button
-                      type="button"
-                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94]"
+                      @click="
+                        diagDetallePaginaActual < diagDetalleTotalPaginas &&
+                        diagDetallePaginaActual++
+                      "
+                      :disabled="diagDetallePaginaActual === diagDetalleTotalPaginas"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -1225,7 +1179,15 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         />
                       </svg>
                     </button>
-                    <span class="ml-2 text-xs text-slate-400">1–3 de 8</span>
+                    <span class="ml-2 text-xs text-slate-400">
+                      {{ (diagDetallePaginaActual - 1) * diagDetallePorPagina + 1 }}–{{
+                        Math.min(
+                          diagDetallePaginaActual * diagDetallePorPagina,
+                          diagDetalleFiltrados.length,
+                        )
+                      }}
+                      de {{ diagDetalleFiltrados.length }}
+                    </span>
                   </div>
 
                   <!-- Botón Finalizar -->
