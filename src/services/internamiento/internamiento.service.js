@@ -32,4 +32,8 @@ export const internamientoService = {
   getDetalleCuentaCtacteApi(id) {
     return api.get(`/cuentadetallectacte/${id}`)
   },
+
+  getDetalleInternamientoByIdIntApi(id) {
+    return api.get(`/detallecuentainternamientoid/${id}`)
+  },
 }
