@@ -5,6 +5,7 @@ import { successAlert, errorAlert } from '@/utils/alert'
 export const internamientoStore = defineStore('internamientos', {
   state: () => ({
     internamientos: [],
+    internamientosCuenta: [],
     internamientoSelected: null,
     cuentaDetalleSelected: null,
     internamientoDetalleSelected: null,
@@ -136,6 +137,30 @@ export const internamientoStore = defineStore('internamientos', {
           e?.response?.data?.msg ||
           e?.message ||
           'Error al buscar modo paciente'
+        errorAlert(msg)
+      } finally {
+        this.loading = false
+      }
+    },
+
+    //Modo cuenta
+    async buscarIntModoCuenta(formData) {
+      this.loading = true
+
+      try {
+        const { data } = await internamientoService.postBuscarModoCuentaApi(formData)
+
+        if (data.estado !== 'success') {
+          throw new Error(data.mensaje || 'Error en la búsqueda')
+        }
+
+        this.internamientosCuenta = data.data || []
+      } catch (e) {
+        const msg =
+          e?.response?.data?.mensaje ||
+          e?.response?.data?.msg ||
+          e?.message ||
+          'Error al buscar modo cuenta'
         errorAlert(msg)
       } finally {
         this.loading = false
