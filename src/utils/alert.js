@@ -26,7 +26,17 @@ export const confirmAlert = (title, text) => {
     showCancelButton: true,
     confirmButtonText: 'Sí, confirmar',
     cancelButtonText: 'Cancelar',
-    confirmButtonColor: '#2563EB',
-    cancelButtonColor: '#64748B',
+    confirmButtonColor: '#E8AD51',
+    cancelButtonColor: '#C0C0C0',
+  })
+}
+
+export const preventAlert = (message) => {
+  Swal.fire({
+    icon: 'info',
+    title: 'Atención',
+    text: message,
+    confirmButtonText: 'Aceptar',
+    confirmButtonColor: '#4CC2FF',
   })
 }
