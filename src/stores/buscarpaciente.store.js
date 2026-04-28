@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { buscarpacienteService } from '@/services/buscarpaciente.service'
-import { successAlert, errorAlert } from '@/utils/alert'
+import { successAlert, errorAlert, preventAlert } from '@/utils/alert'
 
 export const buscarPacienteStore = defineStore('buscarPaciente', {
   state: () => ({
@@ -22,6 +22,8 @@ export const buscarPacienteStore = defineStore('buscarPaciente', {
         if (data.mensaje) {
           if (data.estado === 'success') {
             successAlert(data.mensaje)
+          } else if (data.estado === 'alert') {
+            preventAlert(data.mensaje)
           } else {
             errorAlert(data.mensaje)
           }
