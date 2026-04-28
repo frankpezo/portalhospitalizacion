@@ -391,14 +391,7 @@ watch(
   (v) => console.log('Cama seleccionada:', v),
 )
 
-//Búsqueda MODO PACIENTE
-const formPaciente = ref({
-  modo: 'PACIENTE',
-  apepat: '',
-  apemat: '',
-  nombres: '',
-})
-
+//--------------------------------------------
 const cuentaSeleccionada = ref(null)
 const internamientoDetalle = ref(null)
 
@@ -406,28 +399,7 @@ const searchText = ref('')
 const currentPage = ref(1)
 const pageSize = 10
 
-async function buscarPorPaciente() {
-  const apepat = formPaciente.value.apepat?.trim()
-  const apemat = formPaciente.value.apemat?.trim()
-  const nombres = formPaciente.value.nombres?.trim()
-
-  if (!apepat && !apemat && !nombres) {
-    errorAlert('Ingrese al menos un dato')
-    return
-  }
-
-  const payload = {
-    modo: 'PACIENTE',
-    apepat: formPaciente.value.apepat || '',
-    apemat: formPaciente.value.apemat || '',
-    nombres: formPaciente.value.nombres || '',
-  }
-
-  await apiInternamientoStore.buscarIntModoPaciente(payload)
-  currentPage.value = 1
-}
-
-async function selectInternamiento(idCtacte, idInt) {
+async function mostrarDetallesBusqueda(idCtacte, idInt) {
   console.log(`
     INTERNAMIENTO SELECCIONADO
     ---------------------------------
@@ -462,19 +434,38 @@ async function selectInternamiento(idCtacte, idInt) {
   console.log('DETALLE DIAGNÓSTICO:', diagnosticoDetalle.value)
 }
 
-const filteredPacientes = computed(() => {
-  if (!searchText.value) return internamientos.value
-  return internamientos.value.filter((p) =>
-    (p.nombreCompleto || '').toLowerCase().includes(searchText.value.toLowerCase()),
-  )
+//Búsqueda MODO PACIENTE
+const formPaciente = ref({
+  modo: 'PACIENTE',
+  apepat: '',
+  apemat: '',
+  nombres: '',
 })
 
-const paginatedPacientes = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredPacientes.value.slice(start, start + pageSize)
-})
+async function buscarPorPaciente() {
+  const apepat = formPaciente.value.apepat?.trim()
+  const apemat = formPaciente.value.apemat?.trim()
+  const nombres = formPaciente.value.nombres?.trim()
 
-const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
+  if (!apepat && !apemat && !nombres) {
+    errorAlert('Ingrese al menos un dato')
+    return
+  }
+
+  const payload = {
+    modo: 'PACIENTE',
+    apepat: formPaciente.value.apepat || '',
+    apemat: formPaciente.value.apemat || '',
+    nombres: formPaciente.value.nombres || '',
+  }
+
+  await apiInternamientoStore.buscarIntModoPaciente(payload)
+  currentPage.value = 1
+}
+
+function selectInternamiento(idCtacte, idInt) {
+  mostrarDetallesBusqueda(idCtacte, idInt)
+}
 
 //Modo cuenta
 const formCuenta = ref({
@@ -495,10 +486,36 @@ async function buscarPorCuenta() {
     nroCuenta,
   }
 
+  //Consumimos api
   await apiInternamientoStore.buscarIntModoCuenta(payload)
+  const idCtacteResult = apiInternamientoStore.internamientosCuenta?.[0]?.idCtacte
+  const idIntResult = apiInternamientoStore.internamientosCuenta?.[0]?.idInt
+  const nroCuentaResult = apiInternamientoStore.internamientosCuenta?.[0]?.nroCuenta
 
-  console.log('Resultado búsqueda cuenta:', apiInternamientoStore.internamientosCuenta)
+  console.log(`Resultado búsqueda Cuenta:
+     idCtacte: ${idCtacteResult},
+     idInt: ${idIntResult},
+      Nro. Cuenta: ${nroCuentaResult || 'N/A'}
+  `)
+
+  //Mostramos los detalles
+  mostrarDetallesBusqueda(idCtacteResult, idIntResult)
 }
+
+//Paginación
+const filteredPacientes = computed(() => {
+  if (!searchText.value) return internamientos.value
+  return internamientos.value.filter((p) =>
+    (p.nombreCompleto || '').toLowerCase().includes(searchText.value.toLowerCase()),
+  )
+})
+
+const paginatedPacientes = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return filteredPacientes.value.slice(start, start + pageSize)
+})
+
+const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
 </script>
 
 <template>
