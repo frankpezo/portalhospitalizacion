@@ -391,6 +391,19 @@ watch(
   (v) => console.log('Cama seleccionada:', v),
 )
 
+// Watch para limpiar búsqueda al cambiar de modo
+watch(activeSearchTab, () => {
+  cuentaSeleccionada.value = null
+  internamientoDetalle.value = null
+  diagnosticoDetalle.value = null
+  pacienteSearchExecuted.value = false
+  formPaciente.value = { modo: 'PACIENTE', apepat: '', apemat: '', nombres: '' }
+  formCuenta.value = { modo: 'CUENTA', nroCuenta: '' }
+  apiInternamientoStore.internamientosCuenta = []
+  currentPage.value = 1
+  searchText.value = ''
+})
+
 //--------------------------------------------
 const cuentaSeleccionada = ref(null)
 const internamientoDetalle = ref(null)
@@ -441,6 +454,7 @@ const formPaciente = ref({
   apemat: '',
   nombres: '',
 })
+const pacienteSearchExecuted = ref(false)
 
 async function buscarPorPaciente() {
   const apepat = formPaciente.value.apepat?.trim()
@@ -461,6 +475,7 @@ async function buscarPorPaciente() {
 
   await apiInternamientoStore.buscarIntModoPaciente(payload)
   currentPage.value = 1
+  pacienteSearchExecuted.value = true
 }
 
 function selectInternamiento(idCtacte, idInt) {
@@ -685,11 +700,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
               </div>
             </article>
           </div>
-          <!-- Tabla de resultados solo en búsqueda parcial y paso 1 -->
+          <!-- Tabla de resultados solo después de buscar paciente -->
           <div
             v-if="
-              activeSearchTab === 'paciente' && internamientos.length > 0 /* &&
-              !(formPaciente.apepat && formPaciente.apemat && formPaciente.nombres) */
+              activeSearchTab === 'paciente' && pacienteSearchExecuted && internamientos.length > 0
             "
             class="rounded-2xl border border-slate-200 bg-white mt-8 mb-10 shadow-lg"
           >
@@ -802,7 +816,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
 
           <!--- DATOS INTERNAMIE -->
           <!-- Detalles de la cuenta -->
-          <div class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div
+            v-if="cuentaSeleccionada"
+            class="mt-10 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+          >
             <div class="p-5 sm:p-6 lg:p-8 space-y-8">
               <div>
                 <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
@@ -998,6 +1015,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
           </div>
           <!---Detalles cuenta internamiento -->
           <div
+            v-if="internamientoDetalle"
             class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
           >
             <div
@@ -1054,7 +1072,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
               <br />
               <br />
               <!-- Tabla de Diagnósticos -->
-              <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+              <div
+                v-if="diagnosticoDetalle && diagnosticoDetalle.length > 0"
+                class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+              >
                 <!-- Header -->
                 <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200 space-y-3">
                   <!-- Fila: retroceder / título / añadir -->
