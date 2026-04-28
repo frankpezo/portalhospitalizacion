@@ -475,6 +475,30 @@ const paginatedPacientes = computed(() => {
 })
 
 const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
+
+//Modo cuenta
+const formCuenta = ref({
+  modo: 'CUENTA',
+  nroCuenta: '',
+})
+
+async function buscarPorCuenta() {
+  const nroCuenta = formCuenta.value.nroCuenta.trim()
+
+  if (!nroCuenta) {
+    errorAlert('Ingrese un número de cuenta')
+    return
+  }
+
+  const payload = {
+    modo: 'CUENTA',
+    nroCuenta,
+  }
+
+  await apiInternamientoStore.buscarIntModoCuenta(payload)
+
+  console.log('Resultado búsqueda cuenta:', apiInternamientoStore.internamientosCuenta)
+}
 </script>
 
 <template>
@@ -628,12 +652,14 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                 <div class="w-full max-w-xl">
                   <label class="mb-2 block text-sm font-medium text-slate-700">Cta Nro.</label>
                   <input
+                    v-model="formCuenta.nroCuenta"
                     type="text"
                     placeholder="Ej: 000123456"
                     class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-slate-400"
                   />
                 </div>
                 <button
+                  @click="buscarPorCuenta"
                   type="button"
                   class="inline-flex items-center justify-center rounded-xl bg-[#3F8F94] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#357f83]"
                 >
