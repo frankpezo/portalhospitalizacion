@@ -12,6 +12,7 @@ import { especialidadesStore } from '@/stores/especialidad.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
+import { edicionInternamientoStore } from '@/stores/internamiento/edicionInternamiento.store'
 
 // Control de pasos
 const paso = ref(1)
@@ -41,6 +42,7 @@ const { internamientos, loading } = storeToRefs(apiInternamientoStore)
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
 const apiFormularioDetalleStore = segundoformulariodetalleStore()
 const diagnosticoListadoStore = verpreintdiagnosticoStore()
+const editInternamientoStore = edicionInternamientoStore()
 
 // Datos formulario
 const fechaInternamiento = ref('')
@@ -458,13 +460,6 @@ async function mostrarDetallesBusqueda(idCtacte, idInt) {
   console.log('IDs guardados:', idCtacteSeleccionado.value, idIntSeleccionado.value)
 }
 
-/* async function mostrarDatosEdicion(idCtacte, idInt) {
-  console.log(idInt)
-  apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(idCtacte)
-
-
-}
- */
 //Búsqueda MODO PACIENTE
 const formPaciente = ref({
   modo: 'PACIENTE',
@@ -536,6 +531,33 @@ async function buscarPorCuenta() {
 }
 
 //Editar internamiento
+
+async function mostrarDatosEdicion(idCtacte, idInt) {
+  console.log('idCtacte recibido:', idCtacte)
+  //await apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(idCtacte)
+  //await apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)--
+  //await apiInternamientoStore.loadDetalleCuentaCtacte(idCtacte)
+
+  await editInternamientoStore.loadEdicionInfoInternamiento(idInt)
+
+  console.log(
+    `  DATOS PARA EDICIÓN: `,
+    // apiInternamientoStore.internamientoDetalleSelected?.[0] || '',
+    //apiFormularioDetalleStore.detalle || '',
+    editInternamientoStore.edicionInternamientoSelected || '',
+  )
+
+  //Rellenar campos de edición
+  especialidadInput.value = editInternamientoStore.edicionInternamientoSelected?.especialidad || ''
+  medicoInput.value = editInternamientoStore.edicionInternamientoSelected?.medico || ''
+  tipoInternamiento.value = editInternamientoStore.edicionInternamientoSelected?.tipoInt || ''
+  paquete.value = editInternamientoStore.edicionInternamientoSelected?.paquete || ''
+  sucursal.value = editInternamientoStore.edicionInternamientoSelected?.sucursal || ''
+  nroHabitacion.value = editInternamientoStore.edicionInternamientoSelected?.nroHab || ''
+  habitacion.value = editInternamientoStore.edicionInternamientoSelected?.tipoHab || ''
+  cama.value = editInternamientoStore.edicionInternamientoSelected?.cama || ''
+}
+
 function editarInternamiento() {
   console.log(`
     ID SELECCIONADO PARA EDICIÓN
@@ -545,6 +567,7 @@ function editarInternamiento() {
   `)
 
   //apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
+  mostrarDatosEdicion(idCtacteSeleccionado.value, idIntSeleccionado.value)
 }
 
 //Paginación
