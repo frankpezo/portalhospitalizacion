@@ -12,6 +12,7 @@ import { especialidadesStore } from '@/stores/especialidad.store'
 import { sucursalesStore } from '@/stores/sucursal.store'
 import { liquidadoresStore } from '@/stores/liquidador.store'
 import { tipohabitacionesStore } from '@/stores/tipoHabitacion.store'
+import { edicionInternamientoStore } from '@/stores/internamiento/edicionInternamiento.store'
 
 // Control de pasos
 const paso = ref(1)
@@ -41,6 +42,7 @@ const { internamientos, loading } = storeToRefs(apiInternamientoStore)
 const apiCuentaPreintStore = cuentaPreIntPendientesStore()
 const apiFormularioDetalleStore = segundoformulariodetalleStore()
 const diagnosticoListadoStore = verpreintdiagnosticoStore()
+const editInternamientoStore = edicionInternamientoStore()
 
 // Datos formulario
 const fechaInternamiento = ref('')
@@ -408,6 +410,10 @@ watch(activeSearchTab, () => {
 const cuentaSeleccionada = ref(null)
 const internamientoDetalle = ref(null)
 
+//Para botón edición
+const idCtacteSeleccionado = ref(null)
+const idIntSeleccionado = ref(null)
+
 const searchText = ref('')
 const currentPage = ref(1)
 const pageSize = 10
@@ -445,6 +451,13 @@ async function mostrarDetallesBusqueda(idCtacte, idInt) {
   diagnosticoDetalle.value = apiInternamientoStore.diagnosticoDetalleSelected || []
 
   console.log('DETALLE DIAGNÓSTICO:', diagnosticoDetalle.value)
+
+  //Para edición
+  //GUARDA LOS IDS
+  idCtacteSeleccionado.value = idCtacte
+  idIntSeleccionado.value = idInt
+
+  console.log('IDs guardados:', idCtacteSeleccionado.value, idIntSeleccionado.value)
 }
 
 //Búsqueda MODO PACIENTE
@@ -515,6 +528,46 @@ async function buscarPorCuenta() {
 
   //Mostramos los detalles
   mostrarDetallesBusqueda(idCtacteResult, idIntResult)
+}
+
+//Editar internamiento
+
+async function mostrarDatosEdicion(idCtacte, idInt) {
+  console.log('idCtacte recibido:', idCtacte)
+  //await apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(idCtacte)
+  //await apiFormularioDetalleStore.obtenerDetalleSegundoFormulario(idInt)--
+  //await apiInternamientoStore.loadDetalleCuentaCtacte(idCtacte)
+
+  await editInternamientoStore.loadEdicionInfoInternamiento(idInt)
+
+  console.log(
+    `  DATOS PARA EDICIÓN: `,
+    // apiInternamientoStore.internamientoDetalleSelected?.[0] || '',
+    //apiFormularioDetalleStore.detalle || '',
+    editInternamientoStore.edicionInternamientoSelected || '',
+  )
+
+  //Rellenar campos de edición
+  especialidadInput.value = editInternamientoStore.edicionInternamientoSelected?.especialidad || ''
+  medicoInput.value = editInternamientoStore.edicionInternamientoSelected?.medico || ''
+  tipoInternamiento.value = editInternamientoStore.edicionInternamientoSelected?.tipoInt || ''
+  paquete.value = editInternamientoStore.edicionInternamientoSelected?.paquete || ''
+  sucursal.value = editInternamientoStore.edicionInternamientoSelected?.sucursal || ''
+  nroHabitacion.value = editInternamientoStore.edicionInternamientoSelected?.nroHab || ''
+  habitacion.value = editInternamientoStore.edicionInternamientoSelected?.tipoHab || ''
+  cama.value = editInternamientoStore.edicionInternamientoSelected?.cama || ''
+}
+
+function editarInternamiento() {
+  console.log(`
+    ID SELECCIONADO PARA EDICIÓN
+    -------------------------
+    idCtacte: ${idCtacteSeleccionado.value},
+    idInt: ${idIntSeleccionado.value}
+  `)
+
+  //apiCuentaPreintStore.loadDetalleCuentaPorNumeroCuenta(numeroCuenta)
+  mostrarDatosEdicion(idCtacteSeleccionado.value, idIntSeleccionado.value)
 }
 
 //Paginación
@@ -1021,7 +1074,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
             <div
               class="bg-gradient-to-r from-[#3F8F94]/10 to-[#5bb6b9]/10 border-b border-[#3F8F94]/20 px-6 sm:px-8 py-4"
             >
-              <p class="text-lg text-slate-600 mt-1 font-bold">Detalles del internamiento</p>
+              <p class="text-lg text-slate-900 mt-1 font-bold">Detalles del internamiento</p>
             </div>
 
             <div class="p-6 sm:p-8">
@@ -1253,17 +1306,546 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                       de {{ diagDetalleFiltrados.length }}
                     </span>
                   </div>
-
-                  <!-- Botón Finalizar -->
-                  <!--  <button
-                    type="button"
-                    class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
-                  >
-                    Finalizar internamiento
-                  </button> -->
                 </div>
               </div>
             </div>
+          </div>
+
+          <!---Edición de internamiento-->
+          <div
+            class="mt-10 rounded-2xl border border-[#3F8F94]/20 bg-white shadow-xl overflow-hidden"
+          >
+            <div
+              class="bg-gradient-to-r from-[#99bbdc]/10 to-[#99bbdc]/10 border-b border-[#99bbdc]/20 px-6 sm:px-8 py-4"
+            >
+              <p class="text-lg text-blue-900 mt-1 font-bold">Edición internamiento</p>
+            </div>
+            <!-- Formulario de edición -->
+            <div class="p-6 sm:p-8">
+              <form class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <!-- Especialidad -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Especialidad</label>
+                    <div class="relative">
+                      <input
+                        type="text"
+                        v-model="especialidadInput"
+                        @focus="especialidadDropdown = true"
+                        @input="especialidadDropdown = true"
+                        @blur="() => setTimeout(() => (especialidadDropdown = false), 150)"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        placeholder="Ej: Medicina Interna"
+                        autocomplete="off"
+                        required
+                      />
+                      <ul
+                        v-if="
+                          especialidadDropdown &&
+                          especialidadInput &&
+                          especialidadesFiltradas.length
+                        "
+                        class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                      >
+                        <li
+                          v-for="esp in especialidadesFiltradas"
+                          :key="esp.idEspecialidad"
+                          @mousedown.prevent="seleccionarEspecialidad(esp)"
+                          class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                        >
+                          {{ esp.nombre }}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- Médico -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Médico</label>
+                    <div class="relative">
+                      <input
+                        type="text"
+                        v-model="medicoInput"
+                        @focus="medicoDropdown = true"
+                        @input="medicoDropdown = true"
+                        @blur="() => setTimeout(() => (medicoDropdown = false), 150)"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-[#3F8F94] shadow-sm transition"
+                        placeholder="Nombre del médico"
+                        autocomplete="off"
+                        required
+                      />
+                      <ul
+                        v-if="medicoDropdown && medicoInput && medicosFiltrados.length"
+                        class="absolute z-10 w-full bg-white border border-slate-200 rounded-xl mt-1 max-h-60 overflow-y-auto shadow-lg"
+                      >
+                        <li
+                          v-for="med in medicosFiltrados"
+                          :key="med.idPersonal"
+                          @mousedown.prevent="seleccionarMedico(med)"
+                          class="px-4 py-2 cursor-pointer hover:bg-[#eaf6f7] transition"
+                        >
+                          {{ med.nombre }}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- Tipo Internamiento -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2"
+                      >Tipo Internamiento</label
+                    >
+                    <select
+                      v-model="tipoInternamiento"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
+                    >
+                      <option value="">Elija</option>
+                      <option :value="1">Quirúrgico</option>
+                      <option :value="2">Tratamiento médico</option>
+                      <option :value="3">Obstétrico</option>
+                    </select>
+                  </div>
+
+                  <!-- Paquete -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Paquete</label>
+                    <select
+                      v-model="paquete"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
+                    >
+                      <option value="">Elija</option>
+                      <option value="S">Si</option>
+                      <option value="N">No</option>
+                    </select>
+                  </div>
+
+                  <!-- Sede -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Sede</label>
+                    <select
+                      v-model="sucursal"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
+                    >
+                      <option value="">Elegir</option>
+                      <option
+                        v-for="s in sucursalStore.sucursales"
+                        :key="s.numero"
+                        :value="s.numero"
+                      >
+                        {{ s.nombre }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- Nro Habitación -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2"
+                      >Nro. Habitación (sala)</label
+                    >
+                    <input
+                      type="text"
+                      v-model="nroHabitacion"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                    />
+                  </div>
+                  <!-- Tipo Habitación -->
+
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Tipo Habitación</label>
+                    <select
+                      v-model="habitacion"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
+                    >
+                      <option value="">Elija</option>
+                      <option
+                        v-for="h in tipoHabitacionStore.habitaciones"
+                        :key="h.idServicio"
+                        :value="h.idServicio"
+                      >
+                        {{ h.nombre }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- Cama -->
+                  <div>
+                    <label class="block text-slate-700 font-semibold mb-2">Cama</label>
+                    <select
+                      v-model="cama"
+                      class="w-full rounded-xl border border-slate-300 px-4 py-3 shadow-sm transition outline-none focus:border-[#3F8F94]"
+                      required
+                    >
+                      <option value="">Elija habitación</option>
+                      <option value="A">A</option>
+                      <option value="B">B</option>
+                    </select>
+                  </div>
+                </div>
+
+                <br />
+              </form>
+            </div>
+
+            <!-- Edictión tabla diagnóstico -->
+            <!-- ── Tabla de Diagnósticos con buscador + paginación ── -->
+            <div class="p-6">
+              <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <!-- Header de la sección -->
+                <div class="px-4 sm:px-5 py-4 bg-[#f6fbfb] border-b border-slate-200 space-y-3">
+                  <!-- Fila: título / añadir -->
+                  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                    <div></div>
+
+                    <h4 class="text-base font-bold text-slate-800 text-center">Diagnósticos</h4>
+
+                    <div class="justify-self-end">
+                      <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-4 py-2 text-sm font-semibold text-white shadow-md ring-1 ring-[#3F8F94]/20 transition hover:bg-[#357c80] hover:shadow-lg"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path d="M12 4v16m8-8H4" />
+                        </svg>
+                        Añadir
+                      </button>
+                    </div>
+                  </div>
+
+                  <br />
+
+                  <!-- Buscador (visible porque hay más de 5 diagnósticos) -->
+                  <div class="flex justify-end">
+                    <div class="relative w-72">
+                      <span
+                        class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          class="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <circle cx="11" cy="11" r="7" stroke-width="2" />
+                          <path stroke-linecap="round" stroke-width="2" d="M17 17l3 3" />
+                        </svg>
+                      </span>
+                      <input
+                        type="text"
+                        placeholder="Buscar diagnóstico..."
+                        class="w-72 rounded-xl border border-slate-200 bg-white pl-9 pr-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 outline-none focus:border-[#3F8F94] transition shadow-sm"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tabla diagnósticos -->
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 text-slate-700">
+                    <tr>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Fecha
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Médico
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Especialidad
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Tipo
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Diagnóst.
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-center font-semibold">
+                        Acciones
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- Fila 1 -->
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">2025-04-01</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dr. Juan Pérez</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Medicina Interna</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Principal</td>
+                      <td class="px-4 py-3 border-b border-slate-200">J06.9</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+
+                    <!-- Fila 2 -->
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">2025-04-02</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dra. María López</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Cardiología</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
+                      <td class="px-4 py-3 border-b border-slate-200">I10</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+
+                    <!-- Fila 3 -->
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">2025-04-03</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dr. Carlos Ríos</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Traumatología</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Principal</td>
+                      <td class="px-4 py-3 border-b border-slate-200">S82.0</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+
+                    <!-- Fila 4 -->
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">2025-04-04</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dr. Juan Pérez</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Pediatría</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
+                      <td class="px-4 py-3 border-b border-slate-200">A09</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+
+                    <!-- Fila 5 -->
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">2025-04-05</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dra. María López</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Ginecología</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Principal</td>
+                      <td class="px-4 py-3 border-b border-slate-200">N39.0</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+
+                    <!-- Fila 6 -->
+                    <tr class="hover:bg-slate-50 transition">
+                      <td class="px-4 py-3 border-b border-slate-200">2025-04-06</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Dr. Carlos Ríos</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Neurología</td>
+                      <td class="px-4 py-3 border-b border-slate-200">Secundario</td>
+                      <td class="px-4 py-3 border-b border-slate-200">G43.9</td>
+                      <td class="px-4 py-3 border-b border-slate-200 text-center">
+                        <button
+                          type="button"
+                          class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-8 0h8m-9 0 1 14a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-14m-9 0h6m-5 4v6m4-6v6"
+                            />
+                          </svg>
+                          <span>Eliminar</span>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Footer: paginación + botón finalizar -->
+                <div
+                  class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 sm:px-5 py-4"
+                >
+                  <!-- Paginación -->
+                  <div class="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94] disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 19l-7-7 7-7"
+                        />
+                      </svg>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold transition bg-[#3F8F94] border-[#3F8F94] text-white shadow"
+                    >
+                      1
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border text-sm font-semibold transition border-slate-200 bg-white text-slate-600 hover:border-[#3F8F94] hover:text-[#3F8F94]"
+                    >
+                      2
+                    </button>
+
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-[#3F8F94] hover:text-[#3F8F94]"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </button>
+
+                    <span class="ml-2 text-xs text-slate-400">1–5 de 6</span>
+                  </div>
+
+                  <!-- Botón Finalizar -->
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#357c80] transition"
+                  >
+                    Actualizar diagnóstico
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- button edición-->
+          <div class="flex justify-center mt-6">
+            <button
+              @click="editarInternamiento()"
+              type="button"
+              class="inline-flex items-center gap-2 rounded-xl bg-[#3376b9] px-5 py-3 text-sm font-bold text-white shadow hover:bg-[#0054a8] transition"
+            >
+              Editar internamiento
+            </button>
+            <!--- Form Editar-->
           </div>
         </div>
 
