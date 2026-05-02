@@ -31,6 +31,8 @@ const mostrarModalDiagnostico = ref(false)
 
 function abrirModalDiagnostico() {
   mostrarModalDiagnostico.value = true
+  //idIntSeleccionado.value = internamientoDetalle.value?.idInt || idIntSeleccionado.value || ''
+  //console.log('ID INTERNAMIENTO para modal diagnóstico:', idIntSeleccionado.value)
 }
 function cerrarModalDiagnostico() {
   mostrarModalDiagnostico.value = false
@@ -1212,6 +1214,9 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         Fecha
                       </th>
                       <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Especialidad
+                      </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
                         Médico
                       </th>
 
@@ -1233,7 +1238,10 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         {{ diagnosticos?.fecha }}
                       </td>
                       <td class="px-4 py-3 border-b border-slate-200">
-                        {{ diagnosticos?.medico }}
+                        {{ diagnosticos?.especialidad ? diagnosticos.especialidad : 'N/A' }}
+                      </td>
+                      <td class="px-4 py-3 border-b border-slate-200">
+                        {{ diagnosticos?.medico ? diagnosticos.medico : 'N/A' }}
                       </td>
                       <td class="px-4 py-3 border-b border-slate-200">
                         {{ diagnosticos?.tipo }}
@@ -1526,6 +1534,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
 
                     <div class="justify-self-end">
                       <button
+                        @click="abrirModalDiagnostico"
                         type="button"
                         class="inline-flex items-center gap-2 rounded-xl bg-[#3F8F94] px-4 py-2 text-sm font-semibold text-white shadow-md ring-1 ring-[#3F8F94]/20 transition hover:bg-[#357c80] hover:shadow-lg"
                       >
@@ -1541,6 +1550,32 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         Añadir
                       </button>
                     </div>
+                    <!-- Modal edición -->
+                    <IngresarDiagnosticoModal
+                      v-if="mostrarModalDiagnostico"
+                      :initial-values="{
+                        idInt: idIntSeleccionado,
+                        /*    idCtacte: apiInternamientoStore.diagnosticoDetalleSelected?.idCtacte || '',
+                        fechaInternamiento:
+                          apiInternamientoStore.diagnosticoDetalleSelected?.fecha || '',
+                        especialidadNombre:
+                          apiInternamientoStore.diagnosticoDetalleSelected?.especialidad || '',
+                        especialidadId:
+                          apiInternamientoStore.diagnosticoDetalleSelected?.idEspecialidad || '',
+                        medicoNombre:
+                          apiInternamientoStore.diagnosticoDetalleSelected?.medico || medicoInput,
+                        medicoId:
+                          apiInternamientoStore.diagnosticoDetalleSelected?.idMedico ||
+                          medicoStore.medicoSelected?.idPersonal ||
+                          '', */
+                      }"
+                      @close="cerrarModalDiagnostico"
+                      @submit="
+                        async () => {
+                          await cargarDiagnosticos(idIntSeleccionado.value)
+                        }
+                      "
+                    />
                   </div>
 
                   <br />
@@ -1580,11 +1615,12 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                         Fecha
                       </th>
                       <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
-                        Médico
-                      </th>
-                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
                         Especialidad
                       </th>
+                      <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
+                        Médico
+                      </th>
+
                       <th class="px-4 py-3 border-b border-slate-200 text-left font-semibold">
                         Tipo
                       </th>
@@ -1605,9 +1641,12 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                     >
                       <td class="px-4 py-3 border-b border-slate-200">{{ diagnosticos?.fecha }}</td>
                       <td class="px-4 py-3 border-b border-slate-200">
+                        {{ diagnosticos?.especialidad ? diagnosticos.especialidad : 'N/A' }}
+                      </td>
+                      <td class="px-4 py-3 border-b border-slate-200">
                         {{ diagnosticos?.medico }}
                       </td>
-                      <td class="px-4 py-3 border-b border-slate-200">Medicina Interna</td>
+
                       <td class="px-4 py-3 border-b border-slate-200">{{ diagnosticos?.tipo }}</td>
                       <td class="px-4 py-3 border-b border-slate-200">{{ diagnosticos?.cie }}</td>
                       <td class="px-4 py-3 border-b border-slate-200 text-center">
