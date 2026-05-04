@@ -567,8 +567,15 @@ async function mostrarDatosEdicion(idCtacte, idInt) {
   console.log(`  DATOS PARA EDICIÓN: `, editInternamientoStore.edicionInternamientoSelected || '')
 
   //Rellenar campos de edición
+  const data = editInternamientoStore.edicionInternamientoSelected
   especialidadInput.value = editInternamientoStore.edicionInternamientoSelected?.especialidad || ''
   medicoInput.value = editInternamientoStore.edicionInternamientoSelected?.medico || ''
+  // Ssincronizar objetos reales
+  especialidadStore.especialidadSelected =
+    especialidadStore.especialidades.find((e) => e.idEspecialidad === data?.idEspecialidad) || null
+
+  medicoStore.medicoSelected = medicoStore.medicos.find((m) => m.idPersonal === data?.idMedico)
+
   tipoInternamiento.value = editInternamientoStore.edicionInternamientoSelected?.tipoInt || ''
   paquete.value = editInternamientoStore.edicionInternamientoSelected?.paquete || ''
   sucursal.value = editInternamientoStore.edicionInternamientoSelected?.sucursal || ''
@@ -605,6 +612,39 @@ const paginatedPacientes = computed(() => {
 })
 
 const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pageSize))
+
+//Actualizar info internamiento
+/* const form = ref({
+  idInt: '',
+  idCtacte: '',
+  fecha: '',
+  hora: '',
+  idMedico: '',
+  idEspecialidad: '',
+  tipoInt: '',
+  sucursal: '',
+  paquete: '',
+  nroHab: '',
+  tipoHab: '',
+}) */
+
+async function guardarCambiosInfoInternamiento() {
+  const payload = {
+    idInt: idIntSeleccionado.value,
+    idCtacte: idCtacteSeleccionado.value,
+
+    idEspecialidad: especialidadStore.especialidadSelected?.idEspecialidad,
+    idMedico: medicoStore.medicoSelected?.idPersonal,
+    tipoInt: tipoInternamiento.value,
+    sucursal: sucursal.value,
+    nroHab: nroHabitacion.value,
+    tipoHab: habitacion.value,
+    cama: cama.value,
+    paquete: paquete.value,
+  }
+
+  await editInternamientoStore.updateEdicionInfoInternamiento(payload)
+}
 </script>
 
 <template>
@@ -1349,7 +1389,7 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
             </div>
             <!-- Formulario de edición -->
             <div class="p-6 sm:p-8">
-              <form class="space-y-6">
+              <form class="space-y-6" @submit.prevent="guardarCambiosInfoInternamiento">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <!-- Especialidad -->
                   <div>
@@ -1514,6 +1554,14 @@ const totalPages = computed(() => Math.ceil(filteredPacientes.value.length / pag
                 </div>
 
                 <br />
+                <div class="flex justify-end mt-12">
+                  <button
+                    type="submit"
+                    class="rounded-xl bg-linear-to-r from-[#3F8F94] to-[#5bb6b9] text-white px-10 py-3 text-lg font-bold shadow-lg hover:from-[#357c80] hover:to-[#3F8F94] transition"
+                  >
+                    Actualizar datos
+                  </button>
+                </div>
               </form>
             </div>
 

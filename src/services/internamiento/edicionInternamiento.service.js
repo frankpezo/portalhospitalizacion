@@ -5,4 +5,9 @@ export const edicionInternamientoService = {
   getShowInfoIntApi(idInt) {
     return api.get(`/showinforinternamiento/${idInt}`)
   },
+
+  //Actualizar internamiento
+  updateInfoIntApi(payload) {
+    return api.put('/updateInternamientoinfo', payload)
+  },
 }
