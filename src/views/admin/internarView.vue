@@ -645,6 +645,14 @@ async function guardarCambiosInfoInternamiento() {
 
   await editInternamientoStore.updateEdicionInfoInternamiento(payload)
 }
+
+//Recarga de diagnósticos después de agregar diagnóstico desde modal
+async function recargarDiagnosticos() {
+  const idInt = idIntSeleccionado.value
+  if (!idInt) return
+  await apiInternamientoStore.loadDetalleDiagnosticoByIdInt(idInt)
+  diagnosticoDetalleEdit.value = apiInternamientoStore.diagnosticoDetalleSelected || []
+}
 </script>
 
 <template>
@@ -1603,8 +1611,8 @@ async function guardarCambiosInfoInternamiento() {
                       v-if="mostrarModalDiagnostico"
                       :initial-values="{
                         idInt: idIntSeleccionado,
-                        /*    idCtacte: apiInternamientoStore.diagnosticoDetalleSelected?.idCtacte || '',
-                        fechaInternamiento:
+                        idCtacte: idCtacteSeleccionado,
+                        /*fechaInternamiento:
                           apiInternamientoStore.diagnosticoDetalleSelected?.fecha || '',
                         especialidadNombre:
                           apiInternamientoStore.diagnosticoDetalleSelected?.especialidad || '',
@@ -1620,7 +1628,8 @@ async function guardarCambiosInfoInternamiento() {
                       @close="cerrarModalDiagnostico"
                       @submit="
                         async () => {
-                          await cargarDiagnosticos(idIntSeleccionado.value)
+                          //await cargarDiagnosticos(idIntSeleccionado.value)
+                          await recargarDiagnosticos(idIntSeleccionado.value)
                         }
                       "
                     />
