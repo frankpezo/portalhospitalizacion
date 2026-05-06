@@ -1713,7 +1713,9 @@ async function recargarDiagnosticos() {
                           </td>
                         </tr>
                         <button
+                          @click="eliminarDiagnostico(diagnosticos)"
                           type="button"
+                          :title="`Eliminar diagnóstico ${diagnosticos.idDiag}`"
                           class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-600 shadow-sm transition hover:bg-rose-50 hover:text-rose-700 hover:shadow"
                         >
                           <svg
